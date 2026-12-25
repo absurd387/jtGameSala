@@ -50,6 +50,7 @@ function makePark() {
   w.flower = { x: d.flower[0], y: d.flower[1] }; w.lights.push([w.flower.x, w.flower.y - 40, 420, 1]);
   w.addProp({ k: 'fount', x: pl.fountain[0], y: pl.fountain[1] });
   // Beso, the giant robot in front of Thiso Mall
+  { const p = w.nearest(...C.bim.at, 34); w.bim = { x: p[0], y: p[1], home: { x: p[0], y: p[1] }, st: 'lie', t: 0, cd: 0, ph: 0, face: 1, wag: 0, bark: 0, trail: [] }; }
   delete w.addProp; d.plazas.forEach(p => w.fill(p, K.PATH)); const [ex, ey] = pl.beso; w.addProp({ k: 'beso', x: ex, y: ey, sh: 66 }); w.solid(ex, ey - 8, 62, 22); w.addProp({ k: 'x', x: ex - 118, y: ey + 62, s: SP.beso() }); w.solid(ex - 118, ey + 56, 66, 10); w.lights.push([ex, ey - 130, 330]);
   w.start = [hm[0] + 10, hm[1] + 34];
   finish(w); return w;
@@ -105,8 +106,8 @@ function flowers() { // hidden blooms: grass spots away from roads
 }
 const rf = () => pick(['sala', 'sala', 'sala', 'sen', 'sen', 'giay', 'giay', 'su', 'su']);
 
-function spawn(k, x, y, sc = G.sc) { const e = C.enemies[k], w = G.scenes[sc]; if (!w.free(x, y, 10)) [x, y] = w.nearest(x, y, 14); const lv = 1 + (G.hero.lvl - 1) * .09, hp = Math.round(e.hp * (e.boss ? 1 : lv)); const z = { z: 1, k, d: e, x, y, hp, max: hp, face: 1, ph: rand(0, 6), mv: 0, st: 'idle', t: rand(0, 2), wx: 0, wy: 0, kx: 0, ky: 0, flash: 0, look: Art.LOOK[k], sp: e.sp * rand(.88, 1.12), cd: 0 }; w.ents.push(z); return z; }
-const roll = () => { const l = G.hero.lvl, p = Object.entries(C.enemies).filter(([k, e]) => e.w && !(k === 'guard' && l < 3) && !(k === 'rider' && l < 2)); let r = Math.random() * p.reduce((s, q) => s + q[1].w, 0); for (const [k, e] of p) if ((r -= e.w) < 0) return k; return 'walker'; };
+function spawn(k, x, y, sc = G.sc) { const e = C.enemies[k], w = G.scenes[sc]; if (!w.free(x, y, 10)) [x, y] = w.nearest(x, y, 14); const lv = 1 + (G.hero.lvl - 1) * .09, hp = Math.round(e.hp * (e.boss ? 1 : lv)); const z = { z: 1, k, d: e, x, y, hp, max: hp, face: 1, ph: rand(0, 6), mv: 0, st: 'idle', t: rand(0, 2), wx: 0, wy: 0, kx: 0, ky: 0, flash: 0, look: k === 'jogger' ? pick(Art.RUN) : Art.LOOK[k], sp: e.sp * rand(.88, 1.12), cd: 0 }; w.ents.push(z); return z; }
+const roll = () => { const l = G.hero.lvl, p = Object.entries(C.enemies).filter(([k, e]) => e.w && !(k === 'guard' && l < 3)); let r = Math.random() * p.reduce((s, q) => s + q[1].w, 0); for (const [k, e] of p) if ((r -= e.w) < 0) return k; return 'walker'; };
 
 // ---------- actions
 G.attack = () => {
@@ -185,7 +186,7 @@ function update(dt) {
   if (h.spin > 0) { h.spin -= dt; h.spinHit -= dt; if (h.spinHit <= 0) { h.spinHit = .16; const W = C.weapons[h.w]; for (const z of w.ents) if (z.hp > 0 && dist(z, h) < W.range + 45) hit(z, W.dmg * .95, Math.atan2(z.y - h.y, z.x - h.x), 330); } }
   if (h.mv > .3) { const l = h.trail[0]; if (!l || Math.hypot(l[0] - h.x, l[1] - h.y) > 12) { h.trail.unshift([h.x, h.y]); if (h.trail.length > 40) h.trail.pop(); } }
   w.flowT -= dt; if (w.flowT <= 0) { w.flowT = .3; w.flow.compute(w, h.x, h.y); }
-  findNear(); director(dt); for (const z of w.ents) zombie(z, dt); w.ents = w.ents.filter(z => !(z.st === 'dead' && z.t > .75)); kids(dt); picks(dt); fx(dt);
+  findNear(); director(dt); for (const z of w.ents) zombie(z, dt); w.ents = w.ents.filter(z => !(z.st === 'dead' && z.t > .75)); bim(dt); kids(dt); picks(dt); fx(dt);
   let near = 0; for (const z of w.ents) if (z.st !== 'idle' && z.hp > 0 && dist(z, h) < 500) near++; G.tension = G.boss && G.sc === 'park' && dist(G.boss, h) < 900 ? 2 : near / 5; Snd.music(G.tension);
 }
 function fx(dt) { for (const p of G.parts) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; } G.parts = G.parts.filter(p => p.l > 0); for (const n of G.nums) { n.l -= dt; n.y -= 46 * dt; } G.nums = G.nums.filter(n => n.l > 0); for (const r of G.rings) { r.r += r.v * dt; if (r.dmg && !r.hit && Math.abs(dist(r, G.hero) - r.r) < 20 && G.hero.inv <= 0) { r.hit = 1; hurt(r.dmg, Math.atan2(G.hero.y - r.y, G.hero.x - r.x)); } } G.rings = G.rings.filter(r => r.r < r.max); G.shake *= Math.exp(-dt * 9); if (!UI.set.shake) G.shake = 0; }
@@ -195,7 +196,7 @@ function director(dt) {
   w.ents = w.ents.filter(z => z.d.boss || z.st === 'dead' || dist(z, h) < 1500 && !(z.lost > 3 && (Math.abs(z.x - h.x) > G.vw / 2 + 90 || Math.abs(z.y - h.y) > G.vh / 2 + 120))); // no way through: make room for one that can come
   for (const k of G.kids) if (k.st === 'lost' && k.sc === G.sc && !w.guards[k.id] && dist(k, h) < 760) { w.guards[k.id] = 1; const n = 4 + saved; for (let i = 0; i < n; i++) { const a = i / n * TAU; spawn(i === 0 && saved > 0 ? 'guard' : roll(), k.x + Math.cos(a) * 110, k.y + Math.sin(a) * 90); } }
   const alive = w.ents.filter(z => z.hp > 0).length, max = G.sc === 'mall' ? 12 : G.boss ? 7 : 9 + saved * 2 + Math.round(night * 8) + Math.min(6, h.lvl); if (alive >= max) return;
-  for (let i = 0; i < 14; i++) { const a = rand(0, TAU), r = rand(620, 980), x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r; if (!w.reachable(x, y) || G.sc === 'park' && w.safe.some(s => Math.hypot(x - s.x, y - s.y) < 420)) continue; const m = Math.random() < .3 ? 3 : 1; for (let j = 0; j < m; j++) spawn(roll(), x + j * 26, y + j * 10); break; }
+  for (let i = 0; i < 14; i++) { const a = rand(0, TAU), r = rand(620, 980), x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r; if (!w.reachable(x, y) || G.sc === 'park' && w.safe.some(s => Math.hypot(x - s.x, y - s.y) < 420)) continue; const m = Math.random() < .3 ? 3 : 1, k = roll(), pack = k === 'jogger' && Math.random() < .6; for (let j = 0; j < (pack ? 3 : m); j++) spawn(pack || !j ? k : roll(), x + j * 26, y + j * 10); break; } // runners like to come as a small club
 }
 function zombie(z, dt) {
   const h = G.hero, w = G.w, d = dist(z, h); if (z.flash > 0) z.flash -= dt; z.t -= dt; z.cd -= dt;
@@ -203,6 +204,7 @@ function zombie(z, dt) {
   if (z.st === 'dead') { z.t += dt * 2; z.mv = 0; return; }
   const slow = h.buffs.slow ? .4 : 1; z.wind = 0; let vx = 0, vy = 0, s = z.sp * slow; const a = Math.atan2(h.y - z.y, h.x - z.x);
   if (z.st === 'idle') { if (d < 430 || z.d.boss && d < 620) { z.st = 'chase'; if (Math.random() < .4) Snd.play('groan'); if (z.d.boss) { Snd.play('boss'); UI.toast('BOSS: Karaoke Uncle', 3); } } else { if (z.t <= 0) { z.t = rand(1, 3.5); const q = rand(0, TAU); z.wx = Math.random() < .5 ? 0 : Math.cos(q) * .4; z.wy = z.wx ? Math.sin(q) * .4 : 0; } vx = z.wx * s; vy = z.wy * s; } }
+  else if (z.st === 'flee') { vx = Math.cos(z.fa) * z.sp * 1.7; vy = Math.sin(z.fa) * z.sp * 1.7; if (z.t <= 0) z.st = 'chase'; }
   else if (z.st === 'stun') { if (z.t <= 0) z.st = 'chase'; }
   else if (z.st === 'chase') {
     if (d > 1050 && !z.d.boss) z.st = 'idle'; let q = a; if (d > 60 && !(w.los(z.x, z.y, h.x, h.y) && w.flow.open(z.x, z.y, h.x, h.y))) { const f = w.flow.dir(z.x, z.y, z); if (f !== null) { q = f; z.lost = 0; } else z.lost = (z.lost || 0) + dt; } else z.way = null; vx = Math.cos(q) * s; vy = Math.sin(q) * s;
@@ -217,6 +219,28 @@ function zombie(z, dt) {
   if (vx || vy) { w.move(z, vx * dt, vy * dt, 9); z.ph += dt * (3 + Math.hypot(vx, vy) * .055); z.mv = 1; if (Math.abs(vx) > 6) z.face = vx < 0 ? -1 : 1; z.back = vy < -Math.abs(vx) * 1.6 && z.st !== 'wind' ? 1 : 0; } else { z.mv = 0; if (z.st !== 'idle') { z.face = h.x < z.x ? -1 : 1; z.back = 0; } }
 }
 function boss(z, d, a) { const r = Math.random(), low = z.hp < z.max * .5; if (r < .5) { z.st = 'sing'; z.n = low ? 4 : 2; z.t = .7; num(z.x, z.y - 130, pick(['♪ 1-2-3-DZÔ! ♪', '♪ one more song! ♪', '♪ LA LA LAAA ♪']), '#ff9ecb', 1.3); } else if (r < .8) { z.st = 'aim'; z.t = low ? .5 : .75; } else { for (let i = 0; i < (low ? 5 : 3); i++) spawn(pick(['walker', 'jogger', 'lady']), z.x + rand(-160, 160), z.y + rand(-120, 120)).st = 'chase'; num(z.x, z.y - 130, 'Everybody join in!', '#ff9ecb', 1.2); z.cd = 3; } }
+// Bim sleeps in the park, gets up when a zombie comes close, bites it so it runs off, then goes back to lie down.
+function bim(dt) {
+  const b = G.scenes.park.bim, h = G.hero, w = G.w, B = C.bim, d = dist(b, h); if (G.sc !== 'park' || d > 1400) { Object.assign(b, { x: b.home.x, y: b.home.y, st: 'lie', trail: [], wag: 0 }); return; }
+  b.t += dt; b.cd -= dt; b.bark = Math.max(0, b.bark - dt * 3); const calm = b.st === 'lie'; b.wag += ((calm && d < 140 ? 1 : 0) - b.wag) * Math.min(1, dt * 6); b.sleep = calm && d > 230;
+  const foe = () => { let r = null, m = 1e9; for (const z of w.ents) { if (z.hp <= 0 || z.st === 'flee' || z.nip > G.t) continue; const q = dist(z, b); if (q < B.near && q < m && dist(z, b.home) < B.leash - 40 && w.los(b.x, b.y, z.x, z.y)) { m = q; r = z; } } return r; };
+  const woof = () => { b.bark = 1; Snd.play('bark'); num(b.x, b.y - 58, 'Gâu!', '#fff', 1); }, go = (x, y, v) => { const q = Math.hypot(x - b.x, y - b.y) || 1, s = Math.min(q, v * dt); if (Math.abs(x - b.x) > 3) b.face = x < b.x ? -1 : 1; b.ph += dt * v * .06; return [(x - b.x) / q * s, (y - b.y) / q * s]; };
+  if (calm) { if (d < 140 && !b.met) { b.met = 1; UI.toast('This is Bim. Very lazy, until a zombie comes close.', 3.5); } if (d < 140 && Math.abs(h.x - b.x) > 12) b.face = h.x < b.x ? -1 : 1; if ((b.z = foe())) { b.st = 'up'; b.t = 0; woof(); } return; }
+  if (b.st === 'up') { b.face = b.z.x < b.x ? -1 : 1; if (b.t > .28) { b.st = 'chase'; b.t = 0; } return; }
+  if (b.st === 'chase') {
+    const z = b.z; if (!z || z.hp <= 0 || z.st === 'flee' || dist(b, b.home) > B.leash || b.t > 4) { if (z && b.t > 4) z.nip = G.t + 5; b.z = dist(b, b.home) < B.leash - 40 ? foe() : null; b.t = 0; if (!b.z) b.st = 'back'; return; }
+    const l = b.trail[b.trail.length - 1] || b.home; if (dist(b, { x: l.x, y: l.y }) > 18) b.trail.push({ x: b.x, y: b.y });
+    if (dist(z, b) > 30) w.move(b, ...go(z.x, z.y, B.sp), 9);
+    else if (b.cd <= 0) { // a nip, and off it runs
+      const a = Math.atan2(z.y - b.y, z.x - b.x); b.cd = .5; woof(); z.hp -= Math.round(B.dmg * (1 + (h.lvl - 1) * .08)); z.flash = .12; z.kx = Math.cos(a) * (z.d.boss ? 10 : 260); z.ky = Math.sin(a) * (z.d.boss ? 10 : 260); goo(z.x, z.y - 14, a, 5); z.nip = G.t + 3;
+      if (z.hp <= 0) kill(z, a); else if (!z.d.boss) { z.st = 'flee'; z.t = 2.8; z.fa = a; z.way = null; } b.z = null;
+    }
+    return;
+  }
+  if ((b.z = foe())) { b.st = 'chase'; b.t = 0; woof(); return; }
+  if (b.trail.length && w.los(b.x, b.y, b.home.x, b.home.y)) b.trail = []; const p = b.trail[b.trail.length - 1] || b.home, [mx, my] = go(p.x, p.y, 95); b.x += mx; b.y += my; // strolls home the way it came
+  if (dist(b, p) < 4) { if (b.trail.length) b.trail.pop(); else { b.st = 'lie'; b.t = 0; } }
+}
 function kids(dt) {
   const h = G.hero; let i = 0; for (const k of G.kids) { k.t += dt; if (k.st === 'in') { goIn(k, dt); continue; } if (k.sc !== G.sc || k.st === 'safe') continue; if (k.st === 'lost') { k.mv = 0; continue; }
     i++; const tg = h.trail[Math.min(h.trail.length - 1, i * 3)] || [h.x, h.y], D = Math.hypot(tg[0] - k.x, tg[1] - k.y); if (dist(k, h) > 520) { k.x = tg[0]; k.y = tg[1]; } else if (D > 14 && dist(k, h) > 26) { const s = Math.min(330, 90 + D * 3.2); k.x += (tg[0] - k.x) / D * Math.min(D, s * dt); k.y += (tg[1] - k.y) / D * Math.min(D, s * dt); k.ph += dt * 15; k.mv = 1; if (Math.abs(tg[0] - k.x) > 2) k.face = tg[0] < k.x ? -1 : 1; } else k.mv = 0;
@@ -255,6 +279,7 @@ function render(dt) {
   w.visibleProps(x0 - 130, y0 - 40, x1 + 130, y1 + 270, p => L.push([p.y, () => { if (p.k === 'fount') return fountain(p); if (p.k === 'beso') { if (h.y < p.y - 14 && h.y > p.y - 250 && Math.abs(h.x - p.x) < 95) ctx.globalAlpha = .42; Art.beso(ctx, p.x, p.y, G.t); ctx.globalAlpha = 1; return; } const k = p.sc || 1; if (p.tall && h.y < p.y && h.y > p.y - (p.hh || 150) * k && Math.abs(h.x - p.x) < (p.hw || 62) * k) ctx.globalAlpha = .42; Art.put(ctx, p.s, p.x, p.y, k); ctx.globalAlpha = 1; }]));
   for (const B of w.blds) if (B.x1 > x0 && B.x0 < x1 && B.y1 > y0 && B.y0 - B.top < y1) for (const s of B.strips) if (s.x + s.w > x0 && s.x < x1) L.push([s.y, () => w.drawStrip(ctx, B, s)]);
   for (const z of w.ents) if (vis(z.x, z.y, 90)) L.push([z.y, () => { shadow(z.x, z.y, 15 * z.d.s); person(ctx, z.x, z.y, { look: z.look, face: z.face, back: z.back, ph: z.ph, mv: z.mv, s: z.d.s, t: G.t, wind: z.wind, fall: z.st === 'dead' ? Math.min(1, z.t * 1.4) : 0 }, z.flash); if (z.d.boss) speaker(z); else if (z.hp < z.max && z.hp > 0) bar(z.x, z.y - 68 * z.d.s, 34, z.hp / z.max); if (z.st === 'wind') { ctx.fillStyle = '#ff5b4d'; ctx.font = `900 20px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.fillText('!', z.x, z.y - 70 * z.d.s); } }]);
+  if (w.bim && vis(w.bim.x, w.bim.y, 90)) { const b = w.bim, run = b.st === 'chase' || b.st === 'back'; L.push([b.y, () => { ctx.fillStyle = 'rgba(24,20,45,.3)'; ctx.beginPath(); ctx.ellipse(b.x, b.y + 1, 36, 9, 0, 0, TAU); ctx.fill(); Art.dog(ctx, b.x, b.y, { face: b.face, pose: run || b.st === 'up' ? 'run' : 'lie', ph: b.st === 'up' ? 0 : b.ph, t: G.t, wag: b.wag, sleep: b.sleep, bark: b.bark }); if (b.wag > .5 && !G.near) label(b.x, b.y + 22, 'Bim', '#ffd9ae'); }]); }
   for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && vis(k.x, k.y, 60)) L.push([k.y + (k.st === 'in' ? 45 : 0), () => { ctx.globalAlpha = k.st === 'in' ? k.fade : 1; shadow(k.x, k.y, 11); Art.human(ctx, k.x, k.y, { look: Art.KID[k.i], face: k.face, back: k.back, ph: k.ph, mv: k.mv, s: .74, t: k.t, cower: k.st === 'lost' }); ctx.globalAlpha = 1; if (k.st === 'lost') bubble(k.x, k.y - 58 + Math.sin(G.t * 4) * 2, 'Help!'); }]);
   for (const p of w.picks) if (vis(p.x, p.y, 40)) L.push([p.y, () => { if (p.t === 'coin') { shadow(p.x, p.y, 6); ctx.fillStyle = '#f2b52e'; ctx.strokeStyle = '#7a4c12'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y - 6 - p.z, 6 * Math.abs(Math.cos(G.t * 4 + p.x)) + 1.5, 6.5, 0, 0, TAU); ctx.fill(); ctx.stroke(); } else { const n = clamp(1 - (dist(p, h) - 60) / 220, 0, 1); if (n > 0) { ctx.globalAlpha = n * (.4 + Math.sin(G.t * 4) * .12); ctx.drawImage(p.k === 'mai' ? WARM : PINK, p.x - 44, p.y - 56, 88, 88); ctx.globalAlpha = 1; } Art.flower(ctx, p.k, p.x, p.y, G.t + p.x, 1.15); } }]);
   L.push([h.y, () => drawHero(h)]); L.sort((a, b) => a[0] - b[0]); for (const q of L) q[1]();

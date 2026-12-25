@@ -66,11 +66,13 @@ window.CONTENT = {
   enemies: {
     walker: { hp: 36, sp: 62, dmg: 9, r: 26, xp: 8, coin: 3, s: 1, w: 50 },
     lady:   { hp: 30, sp: 78, dmg: 8, r: 26, xp: 8, coin: 3, s: .97, w: 28 },
-    jogger: { hp: 26, sp: 138, dmg: 7, r: 24, xp: 10, coin: 4, s: .97, w: 18 },
-    rider:  { hp: 48, sp: 84, dmg: 15, r: 26, xp: 14, coin: 6, s: 1.02, w: 12, charge: 1 },
+    jogger: { hp: 26, sp: 150, dmg: 7, r: 24, xp: 10, coin: 4, s: .97, w: 24 }, // marathon runner: the fast one, often in a small pack
+    rider:  { hp: 48, sp: 112, dmg: 13, r: 28, xp: 14, coin: 6, s: 1.02, w: 14, charge: 1 }, // cyclist: lines up, then sprints at you
     guard:  { hp: 130, sp: 48, dmg: 20, r: 34, xp: 26, coin: 12, s: 1.25, w: 8, heavy: 1 },
     boss:   { hp: 3000, sp: 80, dmg: 24, r: 52, xp: 400, coin: 200, s: 1.95, heavy: 1, boss: 1 },
   },
+  // Bim the bulldog: sleeps at "at", wakes when a zombie comes within "near", never strays past "leash"
+  bim: { at: [5920, 5130], near: 210, leash: 430, sp: 275, dmg: 14 },
   kids: [
     { id: 'kidPark', n: 'Bống', at: 'canal-side park' }, { id: 'kidTrack', n: 'Tí', at: 'running track' },
     { id: 'kidVilla', n: 'Na', at: 'villa lanes' }, { id: 'kidEast', n: 'Bin', at: 'east shophouses' },

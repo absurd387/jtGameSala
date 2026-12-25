@@ -11,6 +11,7 @@ const S = {
   coin: () => { tone(980, 980, .06, 'square', .05); tone(1470, 1470, .1, 'square', .05, .05); }, buy: () => [523, 659, 784].forEach((f, i) => tone(f, f, .14, 'triangle', .18, i * .07)),
   flower: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, f, .26, 'sine', .16, i * .07)), kid: () => [784, 1047].forEach((f, i) => tone(f, f * 1.1, .14, 'sine', .2, i * .12)),
   rescue: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, 'triangle', .2, i * .09)), level: () => [392, 523, 659, 784].forEach((f, i) => tone(f, f, .22, 'square', .07, i * .08)),
+  bark: () => [0, .17].forEach(a => { tone(330, 120, .11, 'sawtooth', .2, a); tone(170, 80, .12, 'square', .12, a); }),
   groan: () => tone(95 + Math.random() * 40, 60, .5, 'sawtooth', .05), boss: () => { tone(90, 40, .8, 'sawtooth', .3); hiss(300, .6, .5); }, wave: () => { tone(130, 420, .35, 'square', .12); }, no: () => tone(180, 140, .16, 'square', .09),
 };
 // Slow pentatonic plucks with a bass pulse. Tension raises the tempo.
