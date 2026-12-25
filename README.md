@@ -12,13 +12,12 @@ Open `index.html` in a browser, or serve the folder:
 
 | Action | Keyboard / mouse | Phone (landscape) |
 | --- | --- | --- |
-| Move | WASD or arrows | Drag on the left |
-| Attack | J or left click | Hit |
-| Spin (uses energy) | K or right click | Spin |
-| Dash | Space | Dash |
-| Shop, rescue, enter | E | Go |
-| Swap weapon | Q | Swap |
-| Map, sound, pause | M, N, Esc | Tap the map or pause button |
+| Move | Arrows or WASD | Drag on the left |
+| Hit, shop, enter, rest | Space or click | Big button |
+| Dash | Shift | Dash |
+| Menu (pause, map, weapon, sound) | Esc or Menu button | Menu button |
+
+Kids follow you once the zombies around them are gone. The third hit in a row turns into a spin when several zombies are close and you have energy.
 
 Progress is saved in the browser on that device.
 

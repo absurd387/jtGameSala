@@ -1,7 +1,8 @@
 // World: turns map data into a collision grid, painted ground and extruded buildings.
 (() => {
 const CS = 8;            // collision cell size in px
-const RS = 1.5;          // resolution of cached art
+const PHONE = matchMedia('(pointer:coarse)').matches;
+const RS = PHONE ? 1.2 : 1.5; // resolution of cached art
 const CH = 512;          // ground chunk size
 const ST = 32;           // building strip width used for depth sorting
 const K = { GRASS: 0, ROAD: 1, PATH: 2, WATER: 3, BLD: 4, PITCH: 5 };
@@ -95,10 +96,12 @@ class World {
   }
   hidden(x, y) { return this.blds.some(B => x > B.x0 && x < B.x1 && y > B.y0 - B.top && y < B.y1 && B.strips.some(s => x >= s.x && x < s.x + s.w && y > s.y0 + 6 && y < s.y)); }
   bldImage(B) {
-    if (B.img) return B.img;
+    if (B.img) { const L = this.lru; if (L[L.length - 1] !== B) { L.splice(L.indexOf(B), 1); L.push(B); } return B.img; }
     const cv = canvas((B.x1 - B.x0 + 4) * RS, (B.y1 - B.y0 + B.top + 4) * RS), c = cv.getContext('2d');
     c.scale(RS, RS); c.translate(-B.x0 + 2, -B.y0 + B.top);
     Art.building(c, B, rng(B.x0 * 7 + B.y0));
+    const L = this.lru = this.lru || []; L.push(B); this.px = (this.px || 0) + cv.width * cv.height;
+    while (this.px > (PHONE ? 16e6 : 32e6) && L.length > 4) { const o = L.shift(); this.px -= o.img.width * o.img.height; o.img.width = 0; o.img = null; }
     return B.img = cv;
   }
   drawStrip(c, B, s) {
@@ -112,7 +115,7 @@ class World {
     g = canvas((CH + 4) * RS, (CH + 4) * RS); const c = g.getContext('2d');
     c.scale(RS, RS); c.translate(2 - cx * CH, 2 - cy * CH);
     this.indoor ? this.paintFloor(c, cx * CH, cy * CH) : this.paintGround(c, cx * CH, cy * CH);
-    this.chunks.set(k, g); if (this.chunks.size > 40) this.chunks.delete(this.chunks.keys().next().value);
+    this.chunks.set(k, g); if (this.chunks.size > (PHONE ? 24 : 40)) this.chunks.delete(this.chunks.keys().next().value);
     return g;
   }
   paintGround(c, X, Y) {
@@ -134,6 +137,7 @@ class World {
     }
     for (const p of d.tracks) if (vis(p.b)) { trace(c, p); c.fillStyle = '#c4573f'; c.fill(); c.save(); c.clip(); c.strokeStyle = 'rgba(255,255,255,.6)'; for (const w of [28, 56, 84]) { c.lineWidth = w; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(); c.lineWidth = w - 3; c.strokeStyle = '#c4573f'; c.stroke(); } c.restore(); }
     for (const p of d.pitches) if (vis(p.b)) { trace(c, p); const big = (p.b[2] - p.b[0]) > 420; c.fillStyle = big ? '#5f9f3f' : '#3f86a5'; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); }
+    for (const p of d.beds || []) { const b = bbox(p); if (vis(b)) { trace(c, p); c.lineWidth = 12; c.strokeStyle = '#e9e2d3'; c.stroke(); c.fillStyle = '#5f9d47'; c.fill(); c.save(); c.clip(); c.strokeStyle = '#e4dccb'; c.lineWidth = 9; c.beginPath(); for (let y = b[1]; y < b[3]; y += 44) { c.moveTo(b[0] - 10, y); c.bezierCurveTo(b[0] + 50, y + 44, b[2] - 60, y - 30, b[2] + 10, y + 22); } c.stroke(); c.restore(); } }
     // sidewalks
     for (const r of d.roads) if (vis(r.b)) { trace(c, r.p, false); c.lineWidth = r.w + 68; c.strokeStyle = '#a89f91'; c.stroke(); }
     for (const r of d.roads) if (vis(r.b)) { trace(c, r.p, false); c.lineWidth = r.w + 62; c.strokeStyle = '#d6cfc1'; c.stroke(); }

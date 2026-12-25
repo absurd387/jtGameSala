@@ -10,7 +10,7 @@ const PAL = {
   tower: { w: '#e9e2d3', r: '#cfc6b4', g: '#6d8fa3' }, shop: { w: '#f1ebdf', r: '#ddd6c8', g: '#5f8296' },
   mall: { w: '#d9dde0', r: '#eef0ef', g: '#4a86a8' }, glass: { w: '#4d86a6', r: '#b9c3c8', g: '#8fd0e6' },
   office: { w: '#f4f1ea', r: '#f7f5ef', g: '#6f9db1' }, villa: { w: '#efe2c6', r: '#cf5a3c', g: '#6b8791' },
-  shell: { w: '#a39b90', r: '#8d867c', g: '#4a4550' }, wall: { w: '#cfc5b8', r: '#efe9de', g: '#8aa' }, shelf: { w: '#b98a55', r: '#d9b27c', g: '#fff' }, counter: { w: '#7a5244', r: '#e6d3b3', g: '#fff' }, front: { w: '#f3eee4', r: '#fbf8f1', g: '#9cc9d8' },
+  terrace: { w: '#e3d9c6', r: '#cbb998', g: '#5d8794' }, shell: { w: '#a39b90', r: '#8d867c', g: '#4a4550' }, wall: { w: '#cfc5b8', r: '#efe9de', g: '#8aa' }, shelf: { w: '#b98a55', r: '#d9b27c', g: '#fff' }, counter: { w: '#7a5244', r: '#e6d3b3', g: '#fff' }, front: { w: '#f3eee4', r: '#fbf8f1', g: '#9cc9d8' },
 };
 function building(c, B, R) {
   const p = B.p, n = p.length, h = B.h, P = PAL[B.k] || PAL.shop, seg = [];
@@ -52,7 +52,7 @@ function wall(c, B, L, h, P, R, uy) {
     c.fillStyle = '#4a86a8'; c.fillRect(0, -44, L, 40); c.fillStyle = 'rgba(255,235,170,.55)'; for (let x = 4; x < L - 20; x += 26) c.fillRect(x, -40, 21, 34);
     c.strokeStyle = 'rgba(80,100,115,.35)'; c.lineWidth = 2; for (let x = 0; x < L; x += 14) { c.beginPath(); c.moveTo(x, -h + 4); c.lineTo(x, -48); c.stroke(); } c.fillStyle = '#d3203a'; c.fillRect(0, -50, L, 5); return;
   }
-  const g = k === 'office' ? 0 : 26, fh = k === 'tower' ? 17 : 19, m = Math.max(1, Math.round(L / (k === 'tower' ? 25 : 28))), cw = L / m;
+  const g = k === 'office' ? 0 : 26, fh = k === 'tower' ? 17 : k === 'terrace' ? 13 : 19, m = Math.max(1, Math.round(L / (k === 'tower' ? 25 : 28))), cw = L / m;
   if (g) { // ground-floor shopfronts with awnings
     const C = ['#c8463c', '#2f7d6b', '#3b5f9c', '#d98c2b', '#7a4a7d', '#456b3a'];
     for (let x = 0; x < L - 20; x += 56) { const w = Math.min(52, L - x - 3); c.fillStyle = '#3d5560'; c.fillRect(x + 3, -g + 7, w - 3, g - 7); c.fillStyle = '#ffdf9a'; c.fillRect(x + 7, -g + 11, w * .4, g - 15); c.fillStyle = C[R() * 6 | 0]; c.fillRect(x + 1, -g - 3, w + 1, 9); c.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < w; i += 10) c.fillRect(x + 1 + i, -g + 1, 5, 5); }
@@ -60,6 +60,7 @@ function wall(c, B, L, h, P, R, uy) {
   for (let y = -h + (k === 'tower' ? 26 : 9); y < -g - fh + 3; y += fh) for (let i = 0; i < m; i++) {
     win(i * cw + 5, y + 2, cw - 10, fh - 8, R() < .22);
     if (k === 'tower' && i % 3 === 1) { c.fillStyle = '#c3b9a6'; c.fillRect(i * cw + 1, y + fh - 8, cw - 2, 5); if (R() < .4) { c.fillStyle = '#6fa04c'; c.fillRect(i * cw + 4, y + fh - 11, cw * .5, 4); } }
+    else if (k === 'terrace') { c.fillStyle = '#a88a63'; c.fillRect(i * cw + 1, y + fh - 5, cw - 2, 3); if (R() < .6) { c.fillStyle = R() < .5 ? '#5c9a45' : '#7db455'; c.fillRect(i * cw + 3, y + fh - 8, cw * (.4 + R() * .5), 4); } }
     else if (k === 'shop' && R() < .22) { c.fillStyle = '#f7f7f2'; c.fillRect(i * cw + 7, y + fh - 8, 10, 6); c.fillStyle = '#9aa'; c.fillRect(i * cw + 9, y + fh - 6, 4, 3); }
   }
   c.fillStyle = 'rgba(70,50,60,.18)'; c.fillRect(0, -5, L, 5);
@@ -83,7 +84,9 @@ function roof(c, B, P, R) {
   const spot = f => { for (let i = 0; i < 12; i++) { const x = B.x0 + R() * (B.x1 - B.x0), y = B.y0 - B.h + R() * (B.y1 - B.y0); if (inside(x, y)) return f(x, y); } };
   const A = Math.abs(WU.area(p));
   if (B.k === 'shell') { for (let i = 0; i < 8; i++) spot((x, y) => { c.strokeStyle = '#c4703f'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 14); c.stroke(); }); }
-  else if (['shop', 'tower', 'mall', 'office', 'glass'].includes(B.k)) {
+  else if (B.k === 'terrace') { // stepped green roof terraces with timber decks
+    for (let i = 0; i < 70; i++) spot((x, y) => { c.save(); c.translate(x, y); c.rotate(-.5); c.fillStyle = i % 4 ? '#6aa84f' : '#b98f5f'; rr(c, -26, -14, 52, 28, 4); c.fill(); c.strokeStyle = 'rgba(255,250,235,.8)'; c.lineWidth = 2.5; c.stroke(); if (i % 4) for (let j = 0; j < 5; j++) { c.fillStyle = j % 2 ? '#4a8a3e' : '#93c763'; c.beginPath(); c.arc(-18 + j * 9, (j % 2) * 6 - 3, 6, 0, TAU); c.fill(); } else { c.strokeStyle = 'rgba(80,50,30,.3)'; c.lineWidth = 1; for (let j = -20; j < 26; j += 7) { c.beginPath(); c.moveTo(j, -13); c.lineTo(j, 13); c.stroke(); } } c.restore(); });
+  } else if (['shop', 'tower', 'mall', 'office', 'glass'].includes(B.k)) {
     const m = Math.min(26, A / 9000 + 2);
     for (let i = 0; i < m; i++) spot((x, y) => {
       const q = R();
