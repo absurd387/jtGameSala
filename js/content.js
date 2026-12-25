@@ -1,6 +1,7 @@
 // Content: tweak shops, prices, gear, enemies and kids here.
 window.CONTENT = {
   dash: false, // hidden for now to keep the controls simple; true brings back the button, the Shift key and the help text
+  mall: false, // chapter one stays outdoors; true opens the doors of Thiso Mall
   weapons: {
     stick:   { n: 'Bamboo stick', vn: 'Gậy tre', dmg: 14, range: 66, arc: 1.9, rate: .36, kb: 190 },
     bat:     { n: 'Baseball bat', vn: 'Gậy bóng chày', dmg: 23, range: 68, arc: 2.0, rate: .4, kb: 380 },
@@ -39,7 +40,7 @@ window.CONTENT = {
   },
   // Real places outdoors, plain names only. Dishes and prices are made up. Positions: docs/shops.md
   shops: {
-    banhmi:    { k: 'bakery', n: 'Bánh Mì 362', c: '#d9572f', i: '🥖', food: ['banhmi', 'cafe'] },
+    banhmi:    { k: 'bakery', n: 'Bánh Mì 362', c: '#d9572f', i: '🥖', food: ['banhmi', 'cafe'], weapons: { pole: 95 } },
     highlands: { k: 'coffee', wall: '#7d4a38', n: 'Highlands Coffee', c: '#a8232b', i: '☕', food: ['cafe', 'banhmi'] },
     trungnguyen: { k: 'coffee', wall: '#3a2a24', n: 'Trung Nguyên Legend', c: '#5a3a2a', i: '☕', food: ['double', 'cafe'] },
     ecoffee:   { k: 'coffee', wall: '#d9b38a', n: 'Trung Nguyên E-Coffee', c: '#a5562b', i: '☕', food: ['double', 'cafe'] },
@@ -56,8 +57,9 @@ window.CONTENT = {
     xedap:     { k: 'bikes', n: 'Xedap.vn', c: '#1c5fb0', i: '🚲', gear: ['helmet', 'gloves'] },
     tuna:      { k: 'bikes', n: 'TUNA TRI HUB', c: '#17395c', i: '🏅', weapons: { bat: 45 } },
     runhub:    { k: 'running', n: 'Thế Giới Chạy Bộ', c: '#e4572e', i: '🏃', gear: ['shoes'] },
+    // Inside the mall, only used when mall is true. Cleaver, machete, linen shirt, cơm tấm and phở are kept for chapter two
     ngosaigon: { n: 'Ngo Saigon', c: '#a8472b', i: '🍛', food: ['comtam', 'pho', 'trasua'] },
-    muji:      { n: 'MUJI', c: '#7f1d2b', i: '🔪', weapons: { cleaver: 55, pole: 95 } },
+    muji:      { n: 'MUJI', c: '#7f1d2b', i: '🔪', weapons: { cleaver: 55 } },
     jysk:      { n: 'JYSK', c: '#1c3f7a', i: '🪴', weapons: { machete: 190 } },
     uniqlo:    { n: 'UNIQLO', c: '#d3222a', i: '👕', gear: ['linen'] },
   },
@@ -81,6 +83,6 @@ window.CONTENT = {
   kids: [
     { id: 'kidPark', n: 'Bống', at: 'canal-side park' }, { id: 'kidTrack', n: 'Tí', at: 'running track' },
     { id: 'kidVilla', n: 'Na', at: 'villa lanes' }, { id: 'kidEast', n: 'Bin', at: 'east shophouses' },
-    { id: 'kidRiver', n: 'Su', at: 'riverside' }, { id: 'kidMall', n: 'Cà Rốt', at: 'Thiso Mall', mall: 1 },
+    { id: 'kidRiver', n: 'Su', at: 'riverside' }, { id: 'kidMall', n: 'Cà Rốt', at: 'Beso square' },
   ],
 };

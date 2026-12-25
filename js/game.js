@@ -40,7 +40,7 @@ function makePark() {
   w.pois = [];
   for (const k in pl) if (isShop(k)) store(w, base(k), ...w.spots[k], w.spots[k].a);
   const b = w.spots.bus; w.addProp({ k: 'bus', x: b[0], y: b[1] - 34, s: SP.bus() }); w.fill([[b[0] - 124, b[1] - 60], [b[0] + 124, b[1] - 60], [b[0] + 124, b[1] - 30], [b[0] - 124, b[1] - 30]], K.BLD); w.lights.push([b[0], b[1], 330]);
-  w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
+  w.bus = { x: b[0], y: b[1] + 22 }; if (C.mall) { const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]); }
   const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2', up: 205 });
   // forecourt: scooters by the kerb, flags and planters beside the lobby
   for (const [x, y, v] of [[6440, 7132, 0], [6418, 7098, 2], [6396, 7064, 1]]) w.addProp({ k: 'bike', x, y: y + d.n, r: 12, sh: 20, s: SP.bike(v) });
@@ -331,6 +331,6 @@ addEventListener('resize', resize);
 addEventListener('keydown', e => { if (/^(Arrow|Space|Tab)/.test(e.code) && G.mode === 'play') e.preventDefault(); if (e.repeat) return; G.keys[e.code] = 1; if (G.mode === 'play') { if (e.code === 'Space') G.action(); else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') G.dash(); else if (e.code === 'Escape') G.menu(); } else UI.key(e); });
 addEventListener('keyup', e => { G.keys[e.code] = 0; if (e.code === 'Space') G.held = 0; }); addEventListener('blur', () => { G.keys = {}; G.held = 0; G.menu(); });
 cv.addEventListener('mousemove', e => { G.mouse.x = e.clientX; G.mouse.y = e.clientY; G.mouse.last = G.t; }); cv.addEventListener('mousedown', e => { if (touch) return; G.mouse.x = e.clientX; G.mouse.y = e.clientY; G.mouse.last = G.t; if (e.button === 0) G.action(); }); addEventListener('mouseup', () => G.held = 0); cv.addEventListener('contextmenu', e => e.preventDefault());
-G.boot = () => { resize(); G.scenes.park = makePark(); G.scenes.mall = makeMall(); G.hero = newHero(); G.kids = []; G.w = G.scenes.park; G.sc = 'park'; const f = G.w.flower; G.cam.x = f.x; G.cam.y = f.y + 200; UI.init(); UI.show('title'); requestAnimationFrame(frame); };
+G.boot = () => { resize(); G.scenes.park = makePark(); if (C.mall) G.scenes.mall = makeMall(); G.hero = newHero(); G.kids = []; G.w = G.scenes.park; G.sc = 'park'; const f = G.w.flower; G.cam.x = f.x; G.cam.y = f.y + 200; UI.init(); UI.show('title'); requestAnimationFrame(frame); };
 G._ = { spawn, setScene, hurt, hit, need, checkBoss };
 })();

@@ -18,14 +18,14 @@ Open `index.html` in a browser, or serve the folder:
 
 Kids follow you once the zombies around them are gone. The third hit in a row turns into a spin when several zombies are close and you have energy.
 
-You start and rest at Sarica B2. Bring kids there or to the rescue bus. Outdoor shops and banks are real places near their real spots, see [docs/shops.md](docs/shops.md). Coins put in a bank stay yours when you fall. Beso, the giant robot, stands on the square in front of Thiso Mall. It is only scenery for now. Bim, a lazy bulldog, sleeps in the canal-side park by D9 street and chases off zombies that come too close.
+You start and rest at Sarica B2. Bring kids there or to the rescue bus. Outdoor shops and banks are real places near their real spots, see [docs/shops.md](docs/shops.md). Coins put in a bank stay yours when you fall. Beso, the giant robot, stands on the square in front of Thiso Mall. The mall itself is closed in chapter one. It is only scenery for now. Bim, a lazy bulldog, sleeps in the canal-side park by D9 street and chases off zombies that come too close.
 
 Progress is saved in the browser on that device.
 
 ## Files
 
 - `js/content.js`: shops, prices, food, gear, weapons, zombies, kids. Start here to tweak the game.
-- `js/game.js`: rules, scenes (park and mall), combat, rendering
+- `js/game.js`: rules, scenes (the park, and a mall interior that is switched off for chapter one), combat, rendering
 - `js/world.js`: collision, ground painting, pathfinding
 - `js/art.js`: all characters, buildings and props, drawn in code
 - `manifest.webmanifest`, `icon-*.png`: home-screen app on phones. Icons come from `node tools/build-icon.mjs`
@@ -36,4 +36,4 @@ Progress is saved in the browser on that device.
 
 ## Credits
 
-Streets, canal, paths and most buildings come from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the ODbL. `data/sala-osm.json` is the raw extract. The unfinished townhouse rows were placed by eye from aerial imagery. The mall interior and all shops are invented.
+Streets, canal, paths and most buildings come from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the ODbL. `data/sala-osm.json` is the raw extract. The unfinished townhouse rows were placed by eye from aerial imagery. Shops are real places, their menus and prices are invented.

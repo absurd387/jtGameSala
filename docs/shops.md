@@ -32,7 +32,7 @@ Emblems are original drawings in each brand's colours, not copies of the real lo
 | Every Half Coffee Roasters | Sarina C1 |
 | Bún Cá Sala | 1 Số 10 |
 | TUNA TRI HUB (triathlon shop) | 29 Số 10 |
-| Inside Thiso Mall: Emart, MUJI, UNIQLO, JYSK, Balabala, Ngo Saigon | Real tenants; the floor plan is simplified. The weapons they sell are made up |
+| Inside Thiso Mall (closed in chapter one): Emart, MUJI, UNIQLO, JYSK, Balabala, Ngo Saigon | Real tenants; the floor plan is simplified. The weapons they sell are made up |
 
 Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed; its entrance is at the inside corner on the west side of the south building, facing the drop-off loop. The facade and lobby are drawn after public street-level photos.
 
