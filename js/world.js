@@ -66,7 +66,7 @@ class World {
   }
   // Which way the street front runs beside a point: the camera-facing edge direction of the nearest building.
   slant(x, y) {
-    let bd = 1e9, a = -.47; for (const B of this.blds) { if (B.k === 'store' || x < B.x0 - 500 || x > B.x1 + 500 || y < B.y0 - 500 || y > B.y1 + 500) continue; let d = 1e9, L = 0, t = 0; const p = B.p, n = p.length;
+    let bd = 1e9, a = -.47; for (const B of this.blds) { if (B.k === 'store' || B.k === 'lobby' || x < B.x0 - 500 || x > B.x1 + 500 || y < B.y0 - 500 || y > B.y1 + 500) continue; let d = 1e9, L = 0, t = 0; const p = B.p, n = p.length;
       for (let i = 0; i < n; i++) { const u = p[i], v = p[(i + 1) % n], dx = v[0] - u[0], dy = v[1] - u[1], l = Math.hypot(dx, dy), k = Math.max(0, Math.min(1, ((x - u[0]) * dx + (y - u[1]) * dy) / (l * l || 1))); d = Math.min(d, Math.hypot(x - u[0] - dx * k, y - u[1] - dy * k)); if (Math.abs(dy) < Math.abs(dx) * .72 && l > L) { L = l; t = Math.atan(dy / dx); } }
       if (inPoly(x, y, p)) d = 0; if (L && d < bd) { bd = d; a = t; } }
     return a;

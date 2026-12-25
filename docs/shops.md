@@ -25,4 +25,4 @@ Emblems are original drawings in each brand's colours, not copies of the real lo
 | NCB | 40 Nguyễn Cơ Thạch |
 | Bánh Mì Sài Gòn, Starbucks, Cosmic Cafe, Quán ăn, Trisport, Happy Green, Tigit, Cubes Asia | OpenStreetMap |
 
-Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed; its place at the south end of the south building was confirmed by hand.
+Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed; its entrance is at the inside corner on the west side of the south building, facing the drop-off loop. The facade and lobby are drawn after public street-level photos.

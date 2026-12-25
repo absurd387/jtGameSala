@@ -75,6 +75,18 @@ const Q = (x, y) => [10.7750 - y / 1090 * .0085, 106.7195 + x / 1200 * .0095];
 row(Q(815, 465), Q(1105, 330), Q(1130, 372), Q(840, 512), 8);
 row(Q(858, 556), Q(1135, 425), Q(1160, 470), Q(882, 606), 8);
 
+// Sarica: the south building is split at its inside corner, where the B2 lobby stands, so depth sorting works in the pocket.
+// "up" is the set-back upper block, placed by eye.
+{
+  const S = out.buildings.filter(b => b.k === 'terrace').sort((a, b) => a.p[0][1] - b.p[0][1]), s = S[1], p = s.p;
+  const i = p.findIndex(q => q[0] === 6595 && q[1] === 7217), j = p.findIndex(q => q[0] === 6762 && q[1] === 7160);
+  if (i < 0 || j < 0) throw new Error('Sarica outline changed, check the B2 split');
+  S[0].up = [[5890, 5810], [5995, 5755], [6320, 6345], [6210, 6400]];
+  out.buildings.push({ ...s, s: '', p: p.slice(i, j + 1), up: [[6632, 7265], [6762, 7262], [6672, 7690], [6590, 7660]] });
+  s.p = [...p.slice(0, i + 1), ...p.slice(j)]; s.up = [[6340, 6790], [6470, 6700], [6700, 7130], [6590, 7165]];
+  out.buildings.push({ k: 'lobby', h: 88, s: '', p: [[6465, 7206], [6505, 7141], [6556, 7225], [6550, 7259]] });
+}
+
 // Sarica courtyard, traced by eye from aerial imagery: pools and planted beds.
 const A = (x, y) => P(10.7702 - y / 1160 * .0052, 106.7240 + x / 1000 * .0045);
 out.pools.push([A(420, 352), A(490, 318), A(505, 350), A(436, 386)], [A(461, 288), A(470, 283), A(486, 312), A(477, 317)], [A(500, 362), A(508, 358), A(520, 384), A(512, 389)]);
@@ -92,7 +104,7 @@ out.places = {
   highlands: at(10.7704276, 106.7239511), highlands_2: at(10.7716799, 106.7238025), highlands_3: at(10.7716966, 106.7257395), highlands_4: at(10.7694751, 106.7257944), highlands_5: at(10.7673269, 106.7261513),
   trungnguyen: at(10.7722324, 106.7255578), ecoffee: at(10.7679771, 106.7265612), lahaye: at(10.7728775, 106.7255554),
   sacombank: at(10.7691954, 106.7251553), vietcombank: at(10.7703277, 106.7246944), vietinbank: at(10.769637, 106.7243851), acb: at(10.7708408, 106.7237262), shinhan: at(10.7710914, 106.7236283), vpbank: at(10.7716375, 106.7233402), ncb: at(10.7683987, 106.7256408),
-  home: at(10.76772, 106.72655), fountain: at(10.7699318, 106.7227308),
+  home: [6491, 7262], fountain: at(10.7699318, 106.7227308),
   kidPark: at(10.77045, 106.7258), kidTrack: at(10.7707, 106.7224), kidVilla: at(10.7672, 106.7237),
   kidEast: at(10.7729, 106.7268), kidRiver: at(10.7676, 106.7269),
 };

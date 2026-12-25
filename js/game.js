@@ -40,7 +40,12 @@ function makePark() {
   for (const k in pl) if (isShop(k)) store(w, base(k), ...w.spots[k], w.spots[k].a);
   const b = w.spots.bus; w.addProp({ k: 'bus', x: b[0], y: b[1] - 34, s: SP.bus() }); w.fill([[b[0] - 124, b[1] - 60], [b[0] + 124, b[1] - 60], [b[0] + 124, b[1] - 30], [b[0] - 124, b[1] - 30]], K.BLD); w.lights.push([b[0], b[1], 330]);
   w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
-  const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2' }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
+  const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2', up: 205 });
+  // forecourt: scooters by the kerb, flags and planters beside the lobby
+  for (const [x, y, v] of [[6440, 7132, 0], [6418, 7098, 2], [6396, 7064, 1]]) w.addProp({ k: 'bike', x, y, r: 12, sh: 20, s: SP.bike(v) });
+  for (const [x, y] of [[6374, 7024], [6330, 6950]]) w.addProp({ k: 'x', x, y, r: 4, sh: 6, s: SP.flag() }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
+  // rescued kids walk this way: up to the door, then inside
+  w.home.way = [[6497, 7252], [6516, 7219]]; w.home.at = 'inside Sarica B2'; w.bus.way = [[b[0] + 99, b[1] - 8], [b[0] + 99, b[1] - 30]]; w.bus.at = 'on the rescue bus';
   w.flower = { x: d.flower[0], y: d.flower[1] }; w.lights.push([w.flower.x, w.flower.y - 40, 420, 1]);
   w.addProp({ k: 'fount', x: pl.fountain[0], y: pl.fountain[1] });
   w.start = [hm[0] + 10, hm[1] + 34];
@@ -77,7 +82,7 @@ const spotFor = k => G.scenes[k.mall ? 'mall' : 'park'].spots[k.id];
 const newHero = () => ({ x: 0, y: 0, vx: 0, vy: 0, face: 1, back: 0, ph: 0, mv: 0, hp: 100, en: 100, lvl: 1, xp: 0, coins: 20, mai: 0, weapons: ['stick'], w: 'stick', gear: {}, bank: 0, buffs: {}, swing: -1, combo: 0, side: 1, cd: 0, aim: 0, dash: 0, inv: 0, spin: 0, flash: 0, kills: 0, trail: [] });
 Object.defineProperty(G, 'maxHp', { get: () => 100 + (G.hero.lvl - 1) * 8 + G.hero.mai * 15 });
 const need = l => Math.round(50 * l ** 1.35), KEY = 'sala-save-1';
-function save() { const h = G.hero; try { localStorage.setItem(KEY, JSON.stringify({ lvl: h.lvl, xp: h.xp, coins: h.coins, mai: h.mai, weapons: h.weapons, w: h.w, gear: h.gear, kills: h.kills, saved: G.kids.filter(k => k.st === 'safe').map(k => k.id), maiGot: G.maiGot, won: G.won, clock: G.clock, bank: h.bank })); } catch (e) { console.warn('save failed', e); } }
+function save() { const h = G.hero; try { localStorage.setItem(KEY, JSON.stringify({ lvl: h.lvl, xp: h.xp, coins: h.coins, mai: h.mai, weapons: h.weapons, w: h.w, gear: h.gear, kills: h.kills, saved: G.kids.filter(k => k.st === 'safe' || k.st === 'in').map(k => k.id), maiGot: G.maiGot, won: G.won, clock: G.clock, bank: h.bank })); } catch (e) { console.warn('save failed', e); } }
 G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
 G.start = cont => {
   Snd.init(); const h = G.hero = newHero(); let s = null; if (cont) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { console.warn(e); }
@@ -149,6 +154,14 @@ G.interact = () => {
   if (n.t === 'home') { G.hero.hp = G.maxHp; G.hero.en = 100; save(); Snd.play('level'); UI.fade(); UI.toast('Rested. Health and energy are full, and the game is saved.', 3); }
   else if (n.t === 'shop') { G.mode = 'shop'; UI.shop(n.id); } else if (n.t === 'bank') { G.mode = 'pause'; UI.show('bank'); } else if (n.t === 'door') { const p = n.to === 'park' ? [G.scenes.park.spots.mall[0], G.scenes.park.spots.mall[1] + 6] : G.scenes.mall.start; setScene(n.to, p); UI.fade(); UI.toast(n.to === 'mall' ? 'Thiso Mall' : 'Sala Park', 2); }
 };
+// A kid at a safe spot walks to the door and goes in. Only then are they safe.
+function goIn(k, dt) {
+  const s = k.to, p = s.way[k.leg], dx = p[0] - k.x, dy = p[1] - k.y, d = Math.hypot(dx, dy), v = 95 * dt; k.mv = 1; k.ph += dt * 11; if (Math.abs(dx) > 2) k.face = dx < 0 ? -1 : 1; k.back = k.leg ? 1 : 0;
+  if (k.leg) k.fade = clamp(d / 14, 0, 1);
+  if (d > v) { k.x += dx / d * v; k.y += dy / d * v; return; }
+  if (++k.leg < s.way.length) return;
+  k.st = 'safe'; const h = G.hero; h.coins += 25; h.xp += 30; h.hp = Math.min(G.maxHp, h.hp + 30); Snd.play('rescue'); const n = G.kids.filter(q => q.st === 'safe').length; UI.toast(`${k.n} is safe ${s.at}! ${n} of 6 (+25k)`, 3.2); G.rings.push({ x: s.way[0][0], y: s.way[0][1], r: 8, v: 260, max: 130, c: '#8ef0a8' }); save(); checkBoss();
+}
 function checkBoss() { if (G.won || G.boss || G.kids.some(k => k.st !== 'safe')) return; const f = G.scenes.park.flower, p = G.scenes.park.nearest(f.x, f.y + 20, 24); G.boss = spawn('boss', p[0], p[1], 'park'); G.boss.cd = 2; UI.toast('All kids are safe. Now someone is singing under the giant flower…', 6); Snd.play('boss'); }
 
 // ---------- update
@@ -202,9 +215,9 @@ function zombie(z, dt) {
 }
 function boss(z, d, a) { const r = Math.random(), low = z.hp < z.max * .5; if (r < .5) { z.st = 'sing'; z.n = low ? 4 : 2; z.t = .7; num(z.x, z.y - 130, pick(['♪ 1-2-3-DZÔ! ♪', '♪ one more song! ♪', '♪ LA LA LAAA ♪']), '#ff9ecb', 1.3); } else if (r < .8) { z.st = 'aim'; z.t = low ? .5 : .75; } else { for (let i = 0; i < (low ? 5 : 3); i++) spawn(pick(['walker', 'jogger', 'lady']), z.x + rand(-160, 160), z.y + rand(-120, 120)).st = 'chase'; num(z.x, z.y - 130, 'Everybody join in!', '#ff9ecb', 1.2); z.cd = 3; } }
 function kids(dt) {
-  const h = G.hero; let i = 0; for (const k of G.kids) { k.t += dt; if (k.sc !== G.sc || k.st === 'safe') continue; if (k.st === 'lost') { k.mv = 0; continue; }
+  const h = G.hero; let i = 0; for (const k of G.kids) { k.t += dt; if (k.st === 'in') { goIn(k, dt); continue; } if (k.sc !== G.sc || k.st === 'safe') continue; if (k.st === 'lost') { k.mv = 0; continue; }
     i++; const tg = h.trail[Math.min(h.trail.length - 1, i * 3)] || [h.x, h.y], D = Math.hypot(tg[0] - k.x, tg[1] - k.y); if (dist(k, h) > 520) { k.x = tg[0]; k.y = tg[1]; } else if (D > 14 && dist(k, h) > 26) { const s = Math.min(330, 90 + D * 3.2); k.x += (tg[0] - k.x) / D * Math.min(D, s * dt); k.y += (tg[1] - k.y) / D * Math.min(D, s * dt); k.ph += dt * 15; k.mv = 1; if (Math.abs(tg[0] - k.x) > 2) k.face = tg[0] < k.x ? -1 : 1; } else k.mv = 0;
-    if (G.sc === 'park' && G.w.safe.some(s => dist(k, s) < 105)) { k.st = 'safe'; h.coins += 25; h.xp += 30; h.hp = Math.min(G.maxHp, h.hp + 30); Snd.play('rescue'); const n = G.kids.filter(q => q.st === 'safe').length; UI.toast(`${k.n} is safe! ${n} of 6 (+25k)`, 3.2); G.rings.push({ x: k.x, y: k.y, r: 8, v: 260, max: 130, c: '#8ef0a8' }); save(); checkBoss(); } }
+    const s = G.sc === 'park' && G.w.safe.find(s => dist(k, s) < 105); if (s) { k.st = 'in'; k.to = s; k.leg = 0; k.fade = 1; } }
 }
 let bloomT = 40;
 function picks(dt) {
@@ -231,7 +244,7 @@ function render(dt) {
   // water shimmer
   if (!w.indoor) { ctx.strokeStyle = 'rgba(210,245,250,.3)'; ctx.lineWidth = 2; ctx.beginPath(); for (let gx = Math.floor(x0 / 70); gx < x1 / 70; gx++) for (let gy = Math.floor(y0 / 46); gy < y1 / 46; gy++) { const q = Math.sin(gx * 12.9 + gy * 78.2) * 43758.5, f = q - Math.floor(q), x = gx * 70 + f * 40 + Math.sin(G.t + f * 9) * 7, y = gy * 46 + f * 23; if (w.kind(x, y) === K.WATER && w.kind(x + 22, y) === K.WATER && Math.sin(G.t * 1.3 + f * 30) > 0) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 11, y - 4, x + 22, y); } } ctx.stroke(); }
   for (const p of w.pois) if (p.t === 'door') { const q = 1 + Math.sin(G.t * 3) * .06; ctx.fillStyle = 'rgba(255,214,102,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 48 * q, 24 * q, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 3; ctx.stroke(); label(p.x, p.y - 30, p.to === 'mall' ? 'THISO MALL' : 'EXIT', '#ffe9a8'); }
-  if (!w.indoor) { ctx.setLineDash([12, 10]); ctx.lineDashOffset = -G.t * 16; ctx.strokeStyle = 'rgba(142,240,168,.85)'; ctx.lineWidth = 3; for (const s of w.safe) { ctx.beginPath(); ctx.ellipse(s.x, s.y, 104, 56, 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); if (G.near?.t !== 'home') label(w.home.x, w.home.y - 74, 'SARICA B2', '#8ef0a8'); }
+  if (!w.indoor) { ctx.setLineDash([12, 10]); ctx.lineDashOffset = -G.t * 16; ctx.strokeStyle = 'rgba(142,240,168,.85)'; ctx.lineWidth = 3; for (const s of w.safe) { ctx.beginPath(); ctx.ellipse(s.x, s.y, 104, 56, 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); if (G.near?.t !== 'home') label(w.home.x + 10, w.home.y - 205, 'SARICA B2', '#8ef0a8'); }
   for (const r of G.rings) { ctx.globalAlpha = 1 - r.r / r.max; ctx.strokeStyle = r.c; ctx.lineWidth = r.dmg ? 12 : 6; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1; }
   for (const z of w.ents) if (z.st === 'aim') { ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.ra || 0); ctx.fillStyle = 'rgba(255,70,70,.28)'; ctx.fillRect(0, -13 * z.d.s, 260, 26 * z.d.s); ctx.restore(); }
   // y-sorted drawing
@@ -239,12 +252,12 @@ function render(dt) {
   w.visibleProps(x0 - 100, y0 - 40, x1 + 100, y1 + 200, p => L.push([p.y, () => { if (p.k === 'fount') return fountain(p); const k = p.sc || 1; if (p.tall && h.y < p.y && h.y > p.y - (p.hh || 150) * k && Math.abs(h.x - p.x) < (p.hw || 62) * k) ctx.globalAlpha = .42; Art.put(ctx, p.s, p.x, p.y, k); ctx.globalAlpha = 1; }]));
   for (const B of w.blds) if (B.x1 > x0 && B.x0 < x1 && B.y1 > y0 && B.y0 - B.top < y1) for (const s of B.strips) if (s.x + s.w > x0 && s.x < x1) L.push([s.y, () => w.drawStrip(ctx, B, s)]);
   for (const z of w.ents) if (vis(z.x, z.y, 90)) L.push([z.y, () => { shadow(z.x, z.y, 15 * z.d.s); person(ctx, z.x, z.y, { look: z.look, face: z.face, back: z.back, ph: z.ph, mv: z.mv, s: z.d.s, t: G.t, wind: z.wind, fall: z.st === 'dead' ? Math.min(1, z.t * 1.4) : 0 }, z.flash); if (z.d.boss) speaker(z); else if (z.hp < z.max && z.hp > 0) bar(z.x, z.y - 68 * z.d.s, 34, z.hp / z.max); if (z.st === 'wind') { ctx.fillStyle = '#ff5b4d'; ctx.font = `900 20px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.fillText('!', z.x, z.y - 70 * z.d.s); } }]);
-  for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && vis(k.x, k.y, 60)) L.push([k.y, () => { shadow(k.x, k.y, 11); Art.human(ctx, k.x, k.y, { look: Art.KID[k.i], face: k.face, ph: k.ph, mv: k.mv, s: .74, t: k.t, cower: k.st === 'lost' }); if (k.st === 'lost') bubble(k.x, k.y - 58 + Math.sin(G.t * 4) * 2, 'Help!'); }]);
+  for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && vis(k.x, k.y, 60)) L.push([k.y + (k.st === 'in' ? 45 : 0), () => { ctx.globalAlpha = k.st === 'in' ? k.fade : 1; shadow(k.x, k.y, 11); Art.human(ctx, k.x, k.y, { look: Art.KID[k.i], face: k.face, back: k.back, ph: k.ph, mv: k.mv, s: .74, t: k.t, cower: k.st === 'lost' }); ctx.globalAlpha = 1; if (k.st === 'lost') bubble(k.x, k.y - 58 + Math.sin(G.t * 4) * 2, 'Help!'); }]);
   for (const p of w.picks) if (vis(p.x, p.y, 40)) L.push([p.y, () => { if (p.t === 'coin') { shadow(p.x, p.y, 6); ctx.fillStyle = '#f2b52e'; ctx.strokeStyle = '#7a4c12'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y - 6 - p.z, 6 * Math.abs(Math.cos(G.t * 4 + p.x)) + 1.5, 6.5, 0, 0, TAU); ctx.fill(); ctx.stroke(); } else { const n = clamp(1 - (dist(p, h) - 60) / 220, 0, 1); if (n > 0) { ctx.globalAlpha = n * (.4 + Math.sin(G.t * 4) * .12); ctx.drawImage(p.k === 'mai' ? WARM : PINK, p.x - 44, p.y - 56, 88, 88); ctx.globalAlpha = 1; } Art.flower(ctx, p.k, p.x, p.y, G.t + p.x, 1.15); } }]);
   L.push([h.y, () => drawHero(h)]); L.sort((a, b) => a[0] - b[0]); for (const q of L) q[1]();
   // anyone behind a building shows through as a ghost
   const gh = (e, look, s) => { if (w.hidden(e.x, e.y) || w.hidden(e.x, e.y - 30)) { ctx.globalAlpha = .5; Art.human(ctx, e.x, e.y, { look, face: e.face, back: e.back, ph: e.ph, mv: e.mv, s, t: G.t, weapon: e === h ? h.w : null, aim: h.aim, swing: e === h ? h.swing : -1, side: h.side, arc: 2 }); ctx.globalAlpha = 1; } };
-  gh(h, Art.LOOK.hero, 1); for (const z of w.ents) if (z.hp > 0 && dist(z, h) < 330) gh(z, z.look, z.d.s); for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && dist(k, h) < 500) gh(k, Art.KID[k.i], .74);
+  gh(h, Art.LOOK.hero, 1); for (const z of w.ents) if (z.hp > 0 && dist(z, h) < 330) gh(z, z.look, z.d.s); for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && k.st !== 'in' && dist(k, h) < 500) gh(k, Art.KID[k.i], .74);
   if (w.flower && vis(w.flower.x, w.flower.y, 260)) { const f = w.flower, un = e => Math.hypot(e.x - f.x, (e.y - f.y + 45) * 1.2), u = Math.min(un(h), G.boss ? un(G.boss) : 1e9); ctx.globalAlpha = clamp((u - 90) / 170, .24, 1); Art.put(ctx, Art.pavilion(), f.x, f.y - 45, 1); ctx.globalAlpha = 1; }
   for (const p of G.parts) if (!p.ghost) { ctx.globalAlpha = Math.min(1, p.l * 4); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
   night(x0, y0, S);
