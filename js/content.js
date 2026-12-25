@@ -1,5 +1,6 @@
 // Content: tweak shops, prices, gear, enemies and kids here.
 window.CONTENT = {
+  dash: false, // hidden for now to keep the controls simple; true brings back the button, the Shift key and the help text
   weapons: {
     stick:   { n: 'Bamboo stick', vn: 'Gậy tre', dmg: 14, range: 66, arc: 1.9, rate: .36, kb: 190 },
     bat:     { n: 'Baseball bat', vn: 'Gậy bóng chày', dmg: 23, range: 68, arc: 2.0, rate: .4, kb: 380 },

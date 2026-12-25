@@ -14,7 +14,6 @@ Open `index.html` in a browser, or serve the folder:
 | --- | --- | --- |
 | Move | Arrows or WASD | Drag on the left |
 | Hit, shop, enter, rest | Space or click | Big button |
-| Dash | Shift | Dash |
 | Menu (pause, map, weapon, sound) | Esc or Menu button | Menu button |
 
 Kids follow you once the zombies around them are gone. The third hit in a row turns into a spin when several zombies are close and you have energy.

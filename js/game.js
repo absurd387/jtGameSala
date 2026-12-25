@@ -114,7 +114,7 @@ G.attack = () => {
   else { let best = null, bd = w.range + 90; for (const z of G.w.ents) if (z.hp > 0) { const q = dist(z, h) + Math.abs(angd(Math.atan2(z.y - h.y, z.x - h.x), h.dir || 0)) * 28; if (q < bd) { bd = q; best = z; } } h.aim = best ? Math.atan2(best.y - h.y, best.x - h.x) : h.dir || 0; }
   h.face = Math.cos(h.aim) < 0 ? -1 : 1; h.back = Math.sin(h.aim) < -.75 ? 1 : 0; h.kx = Math.cos(h.aim) * 150; h.ky = Math.sin(h.aim) * 150; Snd.play('swing');
 };
-G.dash = () => { const h = G.hero; if (h.dash > 0 || h.en < 14 || h.dcd > 0) return; h.en -= 14; h.dash = .19; h.dcd = .38; h.inv = Math.max(h.inv, .3); h.swing = -1; h.da = h.mx || h.my ? Math.atan2(h.my, h.mx) : h.face > 0 ? 0 : Math.PI; Snd.play('dash'); puff(h.x, h.y, 8, '#e9dfc8'); };
+G.dash = () => { const h = G.hero; if (!C.dash || h.dash > 0 || h.en < 14 || h.dcd > 0) return; h.en -= 14; h.dash = .19; h.dcd = .38; h.inv = Math.max(h.inv, .3); h.swing = -1; h.da = h.mx || h.my ? Math.atan2(h.my, h.mx) : h.face > 0 ? 0 : Math.PI; Snd.play('dash'); puff(h.x, h.y, 8, '#e9dfc8'); };
 const spinCost = () => G.hero.gear.charm ? 28 : 42;
 G.spin = () => { const h = G.hero, c = spinCost(); if (h.spin > 0) return; if (h.en < c) { Snd.play('no'); UI.toast('Not enough energy. Grab a coffee.', 1.6); return; } h.en -= c; h.spin = .5; h.inv = Math.max(h.inv, .5); h.spinHit = 0; Snd.play('spin'); };
 // The one action button: shop, enter or rest when it is calm and something is near, otherwise hit.
@@ -294,7 +294,7 @@ function arrows(x0, y0, x1, y1) { const m = 54, cx = (x0 + x1) / 2, cy = (y0 + y
 // ---------- loop & input
 // Everything stops, sound included, while a phone is upright or the page is out of sight.
 const upright = matchMedia('(pointer:coarse) and (orientation:portrait)'); G.halt = false;
-function halt() { const on = upright.matches || document.hidden; if (on === G.halt) return; G.halt = on; if (on) { G.keys = {}; G.held = 0; G.stick = null; G.menu(); } Snd.hold(on); }
+function halt() { const on = upright.matches || document.hidden; if (on === G.halt) return; G.halt = on; if (on) { G.keys = {}; G.held = 0; G.stick = null; UI.free?.(); G.menu(); } Snd.hold(on); }
 upright.addEventListener('change', halt); document.addEventListener('visibilitychange', halt);
 let last = 0; function frame(now) { requestAnimationFrame(frame); if (G.size !== innerWidth + 'x' + innerHeight) resize(); halt(); if (G.halt) { last = now; return; } const dt = Math.min(.033, (now - last) / 1000 || 0); last = now; if (G.mode === 'play') update(dt); else G.t += dt; if (G.mode === 'dead') fx(dt); if (G.mode === 'title') { const f = G.scenes.park.flower; G.hero.x = f.x + Math.sin(G.t * .07) * 420; G.hero.y = f.y + 280 + Math.cos(G.t * .05) * 90; } render(dt); UI.tick(dt); }
 G.sim = n => { for (let i = 0; i < n && G.mode === 'play'; i++) update(1 / 60); };
