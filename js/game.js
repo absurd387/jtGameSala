@@ -65,17 +65,17 @@ function makeMall() {
   const r = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], B = [], add = (k, x, y, w, h, vh, t, c) => B.push({ k, h: vh, p: r(x, y, w, h), t, c });
   const W = 2400, H = 1500;
   add('wall', 0, 0, W, 60, 60); add('wall', 0, 60, 30, H, 60); add('wall', W - 30, 60, 30, H, 60); add('wall', 30, H - 30, 1090, 30, 34); add('wall', 1280, H - 30, 1090, 30, 34);
-  const F = [['MART', '#d9a02b', 60, 760], ['KITCHEN & CO.', '#3a7f86', 860, 330], ['LINEN & CO.', '#a88b5c', 1230, 330], ['GARDEN DEPOT', '#557a35', 1600, 330], ['TOY PLANET', '#c8558d', 1970, 370]], y = 520;
+  const F = [['EMART', '#d9a02b', 60, 760], ['MUJI', '#7f1d2b', 860, 330], ['UNIQLO', '#d3222a', 1230, 330], ['JYSK', '#1c3f7a', 1600, 330], ['BALABALA', '#c8558d', 1970, 370]], y = 520;
   for (const [t, c, x, w] of F) { const door = 130, a = (w - door) / 2; add('front', x, y, a, 22, 84, t, c); add('front', x + a + door, y, a, 22, 84, t, c); add('wall', x + w, 60, 40, y - 38, 64); }
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) add('shelf', 130 + i * 170, 190 + j * 150, 120, 26, 44);
   for (const [x, w] of [[900, 110], [1290, 90], [1650, 110], [2030, 100], [2190, 100]]) add('shelf', x, 200, w, 26, 44);
   add('counter', 1500, 1020, 520, 40, 34); add('counter', 1040, 900, 60, 60, 26); add('counter', 1300, 900, 60, 60, 26);
-  const w = new World({ w: W, h: H, buildings: B, zones: [{ x: 60, y: 60, w: 760, h: 470, c: '#e6eadf', t: 40 }, { x: 860, y: 60, w: 330, h: 470, c: '#dbe8ea', t: 40 }, { x: 1230, y: 60, w: 330, h: 470, c: '#ecdfc8', t: 24 }, { x: 1600, y: 60, w: 330, h: 470, c: '#d9e4c9', t: 40 }, { x: 1970, y: 60, w: 370, h: 470, c: '#f3d9e6', t: 40 }, { x: 1420, y: 1000, w: 900, h: 420, c: '#e4c9a2', t: 30, s: 'FOOD COURT' }, { x: 90, y: 900, w: 780, h: 500, c: '#cfdfe2', t: 60, s: 'ATRIUM' }] }, { indoor: 1, name: 'mall' });
+  const w = new World({ w: W, h: H, buildings: B, zones: [{ x: 60, y: 60, w: 760, h: 470, c: '#e6eadf', t: 40 }, { x: 860, y: 60, w: 330, h: 470, c: '#dbe8ea', t: 40 }, { x: 1230, y: 60, w: 330, h: 470, c: '#ecdfc8', t: 24 }, { x: 1600, y: 60, w: 330, h: 470, c: '#d9e4c9', t: 40 }, { x: 1970, y: 60, w: 370, h: 470, c: '#f3d9e6', t: 40 }, { x: 1420, y: 1000, w: 900, h: 420, c: '#e4c9a2', t: 30, s: 'NGO SAIGON' }, { x: 90, y: 900, w: 780, h: 500, c: '#cfdfe2', t: 60, s: 'ATRIUM' }] }, { indoor: 1, name: 'mall' });
   w.pois = []; w.computeReach(1200, 1380);
   for (const [x, y] of [[1520, 1200], [1680, 1290], [1860, 1200], [2030, 1290], [2190, 1190], [1900, 1390], [1560, 1390]]) w.addProp({ k: 'tbl', x, y, r: 24, s: SP.table() });
   for (const [x, y] of [[80, 640], [840, 640], [1210, 640], [1580, 640], [1950, 640], [1070, 1400], [1330, 1400], [90, 880], [880, 880], [90, 1410], [880, 1410]]) w.addProp({ k: 'plant', x, y, r: 12, s: SP.plant() });
   for (const [x, y] of [[320, 1040], [640, 1040], [320, 1300], [640, 1300]]) w.addProp({ k: 'bench', x, y, r: 16, s: SP.bench() });
-  shop(w, 'foodcourt', 1760, 1120); shop(w, 'kitchen', 1020, 330); shop(w, 'linenco', 1395, 330); shop(w, 'garden', 1765, 330);
+  shop(w, 'ngosaigon', 1760, 1120); shop(w, 'muji', 1020, 330); shop(w, 'uniqlo', 1395, 330); shop(w, 'jysk', 1765, 330);
   w.pois.push({ t: 'door', x: 1200, y: 1440, n: 'Back to the park', to: 'park' }); w.start = [1200, 1370]; w.spots = { kidMall: [2180, 340] };
   finish(w); return w;
 }

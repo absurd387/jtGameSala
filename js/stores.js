@@ -17,20 +17,19 @@ const LOGO = {
   highlands: c => { disc(c, 0, 0, 20, '#a8232b'); poly(c, '#fff', [-14, 5], [-5, -9], [0, -2], [5, -7], [14, 5]); line(c, '#fff', 2.4, [-12, 9], [12, 9]); line(c, '#fff', 2, [-7, 13], [7, 13]); },
   trungnguyen: c => { disc(c, 0, 0, 20, '#1f1512'); poly(c, '#d8a441', [0, -14], [11, 9], [0, 4], [-11, 9]); disc(c, 0, 12, 2.4, '#d8a441'); },
   ecoffee: c => { disc(c, 0, 0, 20, '#c8622a'); cup(c, '#fff', 3); text(c, 'E', -1.5, 4.5, 11, '#c8622a'); line(c, '#fff', 2, [-5, -6], [-3, -11]); line(c, '#fff', 2, [1, -6], [3, -11]); },
-  cosmic: c => { disc(c, 0, 0, 20, '#4a3d8f'); disc(c, 0, 0, 8, '#ffd67d'); c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.beginPath(); c.ellipse(0, 0, 15, 5, -.4, 0, TAU); c.stroke(); },
+  besocafe: c => { disc(c, 0, 0, 20, '#2b3340'); c.fillStyle = '#fff'; rr(c, -12, -9, 24, 19, 8); c.fill(); c.fillStyle = '#15181f'; rr(c, -9, -5, 18, 9, 4.5); c.fill(); disc(c, -4, -.5, 2.2, '#6fe3ff'); disc(c, 4, -.5, 2.2, '#6fe3ff'); for (const q of [-1, 1]) { line(c, '#fff', 2, [q * 6, -8], [q * 8, -14]); disc(c, q * 8, -14, 2.2, '#ffc529'); } },
   cubes: c => { disc(c, 0, 0, 20, '#33323b'); poly(c, '#fff', [0, -11], [10, -6], [0, -1], [-10, -6]); poly(c, '#c9ccd2', [-10, -4], [-1, 1], [-1, 12], [-10, 7]); poly(c, '#8d929c', [10, -4], [1, 1], [1, 12], [10, 7]); },
   familymart: c => { disc(c, 0, 0, 20, '#fff'); c.save(); c.beginPath(); c.arc(0, 0, 20, 0, TAU); c.clip(); box(c, -20, -20, 40, 13, '#1a9a57'); box(c, -20, 7, 40, 13, '#1b7fc4'); c.restore(); disc(c, -5, -2, 1.9, INK); disc(c, 5, -2, 1.9, INK); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 5.5, .4, 2.74); c.stroke(); },
   seven: c => { disc(c, 0, 0, 20, '#fff'); c.save(); c.beginPath(); c.arc(0, 0, 20, 0, TAU); c.clip(); box(c, -20, 10, 40, 4, '#ef7d22'); box(c, -20, 14, 40, 6, '#13805a'); c.restore(); poly(c, '#e2402f', [-10, -13], [11, -13], [11, -8], [2, 9], [-5, 9], [3, -7], [-10, -7]); },
   pharmacity: c => { disc(c, 0, 0, 20, '#1b63ae'); box(c, -4.5, -12, 9, 24, '#fff'); box(c, -12, -4.5, 24, 9, '#fff'); disc(c, 0, 0, 3.4, '#37b06a'); },
   lahaye: c => { disc(c, 0, 0, 20, '#20303f'); c.strokeStyle = '#d9b36a'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 16, 0, TAU); c.stroke(); c.font = 'italic 700 17px Georgia,serif'; c.fillStyle = '#d9b36a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LH', 0, 1); },
   banhmi: c => { disc(c, 0, 0, 20, '#d9572f'); c.save(); c.rotate(-.5); c.fillStyle = '#f3c26b'; c.beginPath(); c.ellipse(0, 0, 14, 6.5, 0, 0, TAU); c.fill(); for (const x of [-7, 0, 7]) line(c, '#a86a2b', 2, [x - 2, -4], [x + 2, 3]); c.restore(); },
-  quanan: c => { disc(c, 0, 0, 20, '#b8442f'); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 1, 11, 0, Math.PI); c.fill(); line(c, '#ffe27a', 2.2, [-3, 0], [6, -13]); line(c, '#ffe27a', 2.2, [2, 0], [11, -11]); },
+  bunca: c => { disc(c, 0, 0, 20, '#b8442f'); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 1, 11, 0, Math.PI); c.fill(); line(c, '#ffe27a', 2.2, [-3, 0], [6, -13]); line(c, '#ffe27a', 2.2, [2, 0], [11, -11]); },
   tokyodeli: c => { disc(c, 0, 0, 20, '#fff'); disc(c, 0, -3, 10.5, '#d8232f'); c.fillStyle = '#fff'; rr(c, -11, 1, 22, 11, 5); c.fill(); c.fillStyle = '#ff8a5c'; rr(c, -13, -3, 26, 7, 3.5); c.fill(); for (const x of [-7, 0, 7]) line(c, '#ffe0cf', 1.6, [x - 2, -2], [x + 1, 3]); box(c, -2.5, -3, 5, 15, '#23222a'); },
   xedap: c => { disc(c, 0, 0, 20, '#1c5fb0'); bikeAt(c, -1, 9, .5, '#ffd23f', '#fff'); },
-  trisport: c => { disc(c, 0, 0, 20, '#2c6db5'); bikeAt(c, 0, 9, .5, '#fff', '#fff'); },
+  tuna: c => { disc(c, 0, 0, 20, '#17395c'); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-1, 0, 11, 5.5, 0, 0, TAU); c.fill(); poly(c, '#fff', [7, 0], [15, -7], [13, 0], [15, 7]); poly(c, '#ffb52e', [-4, -5], [3, -11], [3, -4]); disc(c, -7, -1, 1.4, '#17395c'); },
+  everyhalf: c => { disc(c, 0, 0, 20, '#2f3f36'); disc(c, 0, 0, 11, '#f3ead8'); c.fillStyle = '#c98a4b'; c.beginPath(); c.arc(0, 0, 11, Math.PI / 2, Math.PI * 1.5); c.fill(); },
   runhub: c => { disc(c, 0, 0, 20, '#e4572e'); shoe(c, 0, 4, 1.15, '#fff'); for (const y of [-7, -2]) line(c, '#ffd9a0', 2, [-15, y], [-8, y]); },
-  grocery: c => { disc(c, 0, 0, 20, '#4f9a3f'); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-9, 10); c.quadraticCurveTo(-13, -11, 11, -11); c.quadraticCurveTo(11, 9, -9, 10); c.fill(); line(c, '#4f9a3f', 2, [-10, 12], [5, -5]); },
-  tigit: c => { disc(c, 0, 0, 20, '#2f3a44'); c.strokeStyle = '#ffb52e'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 10, 0, TAU); c.stroke(); disc(c, 0, 0, 3.4, '#ffb52e'); },
   vietcombank: c => { disc(c, 0, 0, 20, '#fff'); poly(c, '#0c7a43', [-13, -8], [-5, -8], [0, 4], [5, -8], [13, -8], [3, 13], [-3, 13]); poly(c, '#8cc63f', [-4, -11], [4, -11], [0, -2]); },
   vietinbank: c => { disc(c, 0, 0, 20, '#fff'); c.lineWidth = 5; c.strokeStyle = '#0f5a9c'; c.beginPath(); c.arc(0, 0, 12, 2.5, 6.6); c.stroke(); c.strokeStyle = '#d8232f'; c.beginPath(); c.arc(0, 0, 12, .55, 2.25); c.stroke(); box(c, -4, -4, 8, 8, '#d8232f'); },
   sacombank: c => { disc(c, 0, 0, 20, '#0f62ac'); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(0, -5, 6, -.3, Math.PI * .5, true); c.arc(0, 6, 6, -Math.PI / 2, Math.PI * .85); c.stroke(); },
@@ -89,7 +88,7 @@ const FRONT = {
     box(c, -W / 2, -h, W, h, '#e8c98a'); box(c, -86, -60, 172, 56, '#5a3b2c'); for (const x of [-60, 0, 60]) { box(c, x, -60, 1, 9, INK); disc(c, x, -48, 4, '#fff0b5'); }
     box(c, -84, -30, 74, 26, '#c9cfd3'); box(c, -84, -33, 74, 4, '#eef2f3'); for (const x of [-70, -46]) { c.fillStyle = '#8e979d'; rr(c, x - 10, -48, 20, 16, 3); c.fill(); for (const q of [-4, 4]) line(c, 'rgba(255,255,255,.6)', 2, [x + q, -50], [x + q + 3, -55], [x + q, -60]); } disc(c, -24, -44, 5.5, '#d9a27a'); box(c, -31, -39, 14, 9, '#fff');
     for (const x of [18, 58]) { box(c, x, -22, 28, 4, '#d8dde0'); box(c, x + 12, -18, 4, 14, '#8c9398'); for (const q of [-7, 27]) { box(c, x + q, -12, 9, 12, '#d8303a'); box(c, x + q - 1, -13, 11, 3, '#f0564f'); } disc(c, x + 9, -25, 4, '#fff'); }
-    rr(c, 22, -56, 60, 16, 2); c.fillStyle = '#fff7df'; c.fill(); text(c, 'PHỞ · CƠM', 52, -47.5, 11, '#b8442f');
+    rr(c, 22, -56, 60, 16, 2); c.fillStyle = '#fff7df'; c.fill(); text(c, 'BÚN CÁ', 52, -47.5, 11, '#b8442f');
   },
   bakery(c, h, s) {
     box(c, -W / 2, -h, W, h, '#f6e3bf'); glass(c, -86, -60, 104, 38, '#ffe2a2'); for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#d9933f' : '#e7ab55'; c.beginPath(); c.ellipse(-76 + i * 16, -47 + r * 17, 7.6, 4.4, -.3, 0, TAU); c.fill(); line(c, '#a86a2b', 1.2, [-79 + i * 16, -48 + r * 17], [-74 + i * 16, -46 + r * 17]); } for (const y of [-41, -24]) box(c, -86, y, 104, 2, '#a4794c'); shine(c, -86, -60, 104, 38);

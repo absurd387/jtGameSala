@@ -103,15 +103,15 @@ out.plazas = [[[2850, 2525], [3120, 2520], [3215, 2745], [2935, 2905], [2800, 27
 const at = (lat, lon) => P(lat, lon);
 out.places = {
   bus: at(10.7733000, 106.7234936), mall: at(10.77165, 106.72215), start: at(10.77325, 106.72365),
-  // Shops: OpenStreetMap nodes and public map listings, see docs/shops.md. A key like highlands_2 is another branch.
-  banhmi: at(10.7699465, 106.7251985), starbucks: at(10.7722284, 106.72251), cosmic: at(10.7723124, 106.722813), quanan: at(10.7728199, 106.7252577),
-  trisport: at(10.7707659, 106.7245525), grocery: at(10.7703284, 106.7248339), tigit: at(10.772631, 106.7238093), cubes: at(10.7711619, 106.7244717),
+  // Shops: public map listings, see docs/shops.md. A key like highlands_2 is another branch.
+  banhmi: at(10.7718159, 106.7241279), starbucks: at(10.7722284, 106.72251), besocafe: at(10.7721467, 106.7228724), everyhalf: at(10.7730412, 106.7256167),
+  tuna: at(10.7721599, 106.726673), bunca: at(10.771805, 106.7259962), cubes: at(10.7711619, 106.7244717),
   familymart: at(10.771452, 106.72435), familymart_2: at(10.7735365, 106.7269623), familymart_3: at(10.7700542, 106.7251357),
-  runhub: at0(5190, 5740), // 68 Nguyễn Cơ Thạch, estimated from the street number
+  runhub: at(10.769171, 106.7251937),
   pharmacity: at(10.771345, 106.72442), seven: at(10.7717691, 106.7241878),
   highlands: at(10.7704276, 106.7239511), highlands_2: at(10.7716799, 106.7238025), highlands_3: at(10.7716966, 106.7257395), highlands_4: at(10.7694751, 106.7257944), highlands_5: at(10.7673269, 106.7261513),
   trungnguyen: at(10.7722324, 106.7255578), ecoffee: at(10.7679771, 106.7265612), lahaye: at(10.7728775, 106.7255554),
-  tokyodeli: at(10.7735556, 106.7273528), xedap: at(10.7734927, 106.7261711),
+  tokyodeli: at(10.7735556, 106.7273528), xedap: at(10.770598, 106.7246798),
   sacombank: at(10.7691954, 106.7251553), vietcombank: at(10.7703277, 106.7246944), vietinbank: at(10.769637, 106.7243851), acb: at(10.7708408, 106.7237262), shinhan: at(10.7710914, 106.7236283), vpbank: at(10.7716375, 106.7233402), ncb: at(10.7683987, 106.7256408),
   home: at0(6491, 7262), beso: at0(3015, 2715), bim: at0(6755, 6290), fountain: at(10.7699318, 106.7227308),
   kidPark: at(10.77045, 106.7258), kidTrack: at(10.7707, 106.7224), kidVilla: at(10.7672, 106.7237),
