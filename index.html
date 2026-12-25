@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2233">
+<title>Sala Slasher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23e2a67c' stroke='%232b2233' stroke-width='2'/><ellipse cx='17' cy='8' rx='5' ry='2.4' fill='white'/><circle cx='12' cy='17' r='2'/><circle cx='21' cy='17' r='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="lv" id="lv">1</div>
+    <div class="bars">
+      <div class="bar hp"><i id="hp"></i><b id="hpt"></b></div>
+      <div class="bar en"><i id="en"></i></div>
+      <div class="bar xp"><i id="xp"></i></div>
+    </div>
+    <div class="row"><span id="coins"></span><span id="wpn"></span></div>
+    <div id="buffs"></div>
+  </div>
+  <button id="mini" aria-label="Open map"><canvas id="mm" width="336" height="250"></canvas><span id="goal"></span></button>
+  <button id="pauseb" class="tb" aria-label="Pause">II</button>
+  <div id="boss" hidden><span>Karaoke Uncle</span><div class="bar"><i id="bosshp"></i></div></div>
+  <div id="toast"></div>
+</div>
+<div id="touch" hidden>
+  <div id="pad"><div id="nub"></div></div>
+  <button class="tb a" data-a="attack">Hit</button><button class="tb d" data-a="dash">Dash</button><button class="tb s" data-a="spin">Spin</button><button class="tb q" data-a="cycle">Swap</button><button class="tb e" data-a="interact" hidden>Go</button>
+</div>
+<div id="fade"></div>
+<main id="ui"></main>
+<div id="rotate"><p>Turn your phone sideways to play</p></div>
+<script src="js/map-data.js"></script>
+<script src="js/content.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script>G.boot();</script>
+</body>
+</html>

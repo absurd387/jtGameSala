@@ -1,0 +1,60 @@
+// Content: tweak shops, prices, gear, enemies and kids here.
+window.CONTENT = {
+  weapons: {
+    stick:   { n: 'Bamboo stick', vn: 'Gậy tre', dmg: 14, range: 66, arc: 1.9, rate: .36, kb: 190 },
+    bat:     { n: 'Baseball bat', vn: 'Gậy bóng chày', dmg: 23, range: 68, arc: 2.0, rate: .4, kb: 380 },
+    cleaver: { n: 'Kitchen cleaver', vn: 'Dao phay', dmg: 20, range: 58, arc: 1.8, rate: .22, kb: 120 },
+    pole:    { n: 'Shoulder pole', vn: 'Đòn gánh', dmg: 27, range: 98, arc: 2.9, rate: .48, kb: 320 },
+    machete: { n: 'Garden machete', vn: 'Dao phát', dmg: 38, range: 82, arc: 2.2, rate: .32, kb: 230 },
+  },
+  // Food: hp / en restored, buff = [name, seconds]
+  food: {
+    banhmi:  { n: 'Bánh mì thịt', i: '🥖', d: '+45 health, +30 energy', p: 15, hp: 45, en: 30 },
+    cafe:    { n: 'Cà phê sữa đá', i: '🥤', d: 'Full energy, fast feet for 40s', p: 12, en: 999, buff: ['speed', 40] },
+    trasua:  { n: 'Trà sữa', i: '🧋', d: '+25 health, energy refills faster for 60s', p: 14, hp: 25, buff: ['focus', 60] },
+    pho:     { n: 'Phở bò', i: '🍜', d: 'Full health, slow healing for 45s', p: 30, hp: 999, en: 50, buff: ['regen', 45] },
+    comtam:  { n: 'Cơm tấm', i: '🍛', d: '+80 health, stronger hits for 40s', p: 32, hp: 80, buff: ['rage', 40] },
+    coconut: { n: 'Dừa tươi', i: '🥥', d: '+30 health, +60 energy', p: 10, hp: 30, en: 60 },
+  },
+  gear: {
+    shoes:  { n: 'Running shoes', i: '👟', d: 'Move 12% faster, always', p: 60 },
+    gloves: { n: 'Riding gloves', i: '🧤', d: '+20% damage, always', p: 90 },
+    linen:  { n: 'Quilted linen shirt', i: '👕', d: 'Take 25% less damage. Still breathable.', p: 110 },
+    charm:  { n: 'Lotus charm', i: '🪷', d: 'Spin attack costs less energy', p: 80 },
+  },
+  shops: {
+    banhmi:    { n: 'Bánh Mì Sài Gòn', c: '#d9572f', i: '🥖', food: ['banhmi', 'cafe'] },
+    lowlands:  { n: 'Lowlands Coffee', c: '#8c2b2b', i: '☕', food: ['cafe', 'banhmi'] },
+    starbeans: { n: 'Starbeans', c: '#1f7a55', i: '☕', food: ['cafe', 'trasua'] },
+    cosmo:     { n: 'Cosmo Cafe', c: '#5a4a9c', i: '🧋', food: ['trasua', 'cafe'] },
+    pho:       { n: 'Phở Bờ Kênh', c: '#b8442f', i: '🍜', food: ['pho', 'coconut'] },
+    cubes:     { n: 'Cubes Coffee', c: '#33323b', i: '🧊', food: ['cafe', 'coconut'] },
+    sport:     { n: 'Tri-Sport', c: '#2c6db5', i: '🏅', weapons: { bat: 45 }, gear: ['shoes'] },
+    grocery:   { n: 'Happy Green', c: '#4f9a3f', i: '🥬', food: ['coconut', 'banhmi'], gear: ['charm'] },
+    moto:      { n: 'Moto Garage', c: '#44505c', i: '🏍', gear: ['gloves'] },
+    foodcourt: { n: 'Food Court', c: '#d98c2b', i: '🍛', food: ['comtam', 'pho', 'trasua'] },
+    kitchen:   { n: 'Kitchen & Co.', c: '#3a7f86', i: '🔪', weapons: { cleaver: 55, pole: 95 } },
+    garden:    { n: 'Garden Depot', c: '#557a35', i: '🪴', weapons: { machete: 190 } },
+    linenco:   { n: 'Linen & Co.', c: '#a88b5c', i: '👕', gear: ['linen'] },
+  },
+  flowers: {
+    sala: { n: 'Sala blossom', d: 'Health restored', w: 4 },
+    sen:  { n: 'Lotus', d: 'Shield for 12s', w: 3, buff: ['shield', 12] },
+    giay: { n: 'Bougainvillea', d: 'Double damage for 15s', w: 3, buff: ['power', 15] },
+    su:   { n: 'Frangipani', d: 'Zombies slowed for 12s', w: 3, buff: ['slow', 12] },
+    mai:  { n: 'Golden mai', d: '+15 max health, forever' },
+  },
+  enemies: {
+    walker: { hp: 36, sp: 62, dmg: 9, r: 26, xp: 8, coin: 3, s: 1, w: 50 },
+    lady:   { hp: 30, sp: 78, dmg: 8, r: 26, xp: 8, coin: 3, s: .97, w: 28 },
+    jogger: { hp: 26, sp: 138, dmg: 7, r: 24, xp: 10, coin: 4, s: .97, w: 18 },
+    rider:  { hp: 48, sp: 84, dmg: 15, r: 26, xp: 14, coin: 6, s: 1.02, w: 12, charge: 1 },
+    guard:  { hp: 130, sp: 48, dmg: 20, r: 34, xp: 26, coin: 12, s: 1.25, w: 8, heavy: 1 },
+    boss:   { hp: 3000, sp: 80, dmg: 24, r: 52, xp: 400, coin: 200, s: 1.95, heavy: 1, boss: 1 },
+  },
+  kids: [
+    { id: 'kidPark', n: 'Bống', at: 'canal-side park' }, { id: 'kidTrack', n: 'Tí', at: 'running track' },
+    { id: 'kidVilla', n: 'Na', at: 'villa lanes' }, { id: 'kidEast', n: 'Bin', at: 'east shophouses' },
+    { id: 'kidRiver', n: 'Su', at: 'riverside' }, { id: 'kidMall', n: 'Cà Rốt', at: 'Thiso Mall', mall: 1 },
+  ],
+};

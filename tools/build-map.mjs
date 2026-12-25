@@ -1,0 +1,89 @@
+// Converts data/sala-osm.json (OpenStreetMap, ODbL) into js/map-data.js
+// Usage: node tools/build-map.mjs
+import fs from 'node:fs';
+const root = new URL('../', import.meta.url);
+const osm = JSON.parse(fs.readFileSync(new URL('data/sala-osm.json', root)));
+const S = 10; // game pixels per metre
+const LAT0 = 10.7746, LAT1 = 10.7686, LON0 = 106.7203, LON1 = 106.7285;
+const P = (lat, lon) => [Math.round((lon - LON0) * 109360 * S), Math.round((LAT0 - lat) * 110600 * S)];
+const [W, H] = P(LAT1, LON1);
+const M = 400;
+const ring = g => { const p = g.map(q => P(q.lat, q.lon)); const a = p[0], b = p[p.length - 1]; if (p.length > 2 && a[0] === b[0] && a[1] === b[1]) p.pop(); return p; };
+const hit = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of p) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return c > -M && d > -M && a < W + M && b < H + M; };
+const out = { w: W, h: H, roads: [], paths: [], water: [], parks: [], forest: [], pitches: [], pools: [], tracks: [], buildings: [], flower: null };
+
+function stitch(members) {
+  const segs = members.filter(m => m.role !== 'inner' && m.geometry).map(m => m.geometry.slice()), rings = [];
+  const eq = (a, b) => a.lat === b.lat && a.lon === b.lon;
+  while (segs.length) {
+    const r = segs.shift(); let go = true;
+    while (go && !eq(r[0], r[r.length - 1])) {
+      go = false;
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i], e = r[r.length - 1];
+        if (eq(s[0], e)) r.push(...s.slice(1)); else if (eq(s[s.length - 1], e)) r.push(...s.reverse().slice(1)); else continue;
+        segs.splice(i, 1); go = true; break;
+      }
+    }
+    rings.push(r);
+  }
+  return rings;
+}
+const roadW = t => {
+  const l = +t.lanes || 0;
+  const d = { trunk: 11, primary: 11, secondary: 13, tertiary: 10, residential: 8, service: 5, trunk_link: 6, primary_link: 6, secondary_link: 6 }[t.highway];
+  return d && (l ? Math.max(d, l * 3.3) : d);
+};
+for (const e of osm.elements) {
+  const t = e.tags || {};
+  if (e.type === 'relation') {
+    if (t.natural === 'water' || t.leisure === 'track') for (const r of stitch(e.members)) { const p = ring(r); if (hit(p)) (t.natural ? out.water : out.tracks).push(p); }
+    continue;
+  }
+  if (e.type !== 'way' || !e.geometry) continue;
+  const p = ring(e.geometry);
+  if (!hit(p)) continue;
+  if (t.highway) {
+    const line = e.geometry.map(q => P(q.lat, q.lon)), br = t.bridge ? 1 : 0, w = roadW(t);
+    if (w) out.roads.push({ n: t.name || '', c: t.highway, w: Math.round(w * S), br, p: line });
+    else if (/footway|path|cycleway|steps|pedestrian/.test(t.highway)) out.paths.push({ c: t.highway, w: t.highway === 'cycleway' ? 40 : 34, br, p: line });
+  } else if (t.building) {
+    if (t.building === 'roof') { out.flower = [Math.round(p.reduce((s, q) => s + q[0], 0) / p.length), Math.round(p.reduce((s, q) => s + q[1], 0) / p.length)]; continue; }
+    const c = e.bounds, lat = (c.minlat + c.maxlat) / 2, lon = (c.minlon + c.maxlon) / 2, h = +t.height || 0;
+    let k = 'shop', vh = 84, sign = '';
+    if (t.building === 'apartments' || /^1046735/.test(e.id)) { k = 'tower'; vh = 130; sign = (t.name || 'SARINA').toUpperCase(); }
+    else if (t.shop === 'mall') { k = 'mall'; vh = 105; sign = 'THISO MALL'; }
+    else if (h === 70) { k = 'glass'; vh = 175; }
+    else if (t.building === 'commercial') { k = 'office'; vh = 60; sign = 'SALA'; }
+    else if (e.id === 695900409) { k = 'office'; vh = 46; sign = 'CLUBHOUSE'; }
+    else if (!h && lat < 10.7709 && lon < 106.7246) { k = 'villa'; vh = 38; }
+    out.buildings.push({ k, h: vh, s: sign, p });
+  } else if (t.natural === 'water') out.water.push(p);
+  else if (t.leisure === 'park') out.parks.push(p);
+  else if (t.leisure === 'pitch') out.pitches.push(p);
+  else if (t.leisure === 'swimming_pool') out.pools.push(p);
+  else if (t.landuse === 'forest') out.forest.push(p);
+}
+// Unfinished concrete townhouse rows are missing in OSM: placed by eye from aerial imagery.
+const row = (a, b, c, d, n) => {
+  const mix = (p, q, t) => [Math.round(p[0] + (q[0] - p[0]) * t), Math.round(p[1] + (q[1] - p[1]) * t)];
+  const A = P(...a), B = P(...b), C = P(...c), D = P(...d);
+  for (let i = 0; i < n; i++) { const s = (i + .08) / n, e = (i + .92) / n; out.buildings.push({ k: 'shell', h: 70, s: '', p: [mix(A, B, s), mix(A, B, e), mix(D, C, e), mix(D, C, s)] }); }
+};
+const Q = (x, y) => [10.7750 - y / 1090 * .0085, 106.7195 + x / 1200 * .0095];
+row(Q(815, 465), Q(1105, 330), Q(1130, 372), Q(840, 512), 8);
+row(Q(858, 556), Q(1135, 425), Q(1160, 470), Q(882, 606), 8);
+
+const at = (lat, lon) => P(lat, lon);
+out.places = {
+  bus: at(10.7733000, 106.7234936), mall: at(10.77165, 106.72215), start: at(10.77325, 106.72365),
+  banhmi: at(10.7699465, 106.7251985), lowlands: at(10.7704618, 106.7239648), starbeans: at(10.7722284, 106.72251),
+  cosmo: at(10.7723124, 106.722813), pho: at(10.7728199, 106.7252577), sport: at(10.7707659, 106.7245525),
+  grocery: at(10.7703284, 106.7248339), moto: at(10.772631, 106.7238093), cubes: at(10.7711619, 106.7244717),
+  fountain: at(10.7699318, 106.7227308),
+  kidPark: at(10.77045, 106.7258), kidTrack: at(10.7707, 106.7224), kidVilla: at(10.7692, 106.7214),
+  kidEast: at(10.7729, 106.7268), kidRiver: at(10.7692, 106.7266),
+};
+out.funnels = [[10.77205, 106.72458], [10.77192, 106.7247], [10.77178, 106.72466], [10.77165, 106.72478], [10.7704, 106.72535], [10.77028, 106.72547], [10.77014, 106.7255]].map(q => P(...q));
+fs.writeFileSync(new URL('js/map-data.js', root), '// Generated by tools/build-map.mjs. Map data © OpenStreetMap contributors (ODbL).\nwindow.SALA=' + JSON.stringify(out) + ';\n');
+console.log({ W, H, ...Object.fromEntries(Object.entries(out).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.length])), flower: out.flower });
