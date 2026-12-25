@@ -19,6 +19,8 @@ Open `index.html` in a browser, or serve the folder:
 
 Kids follow you once the zombies around them are gone. The third hit in a row turns into a spin when several zombies are close and you have energy.
 
+You start and rest at Sarica B2. Bring kids there or to the rescue bus. Outdoor shops and banks are real places near their real spots, see [docs/shops.md](docs/shops.md). Coins put in a bank stay yours when you fall.
+
 Progress is saved in the browser on that device.
 
 ## Files

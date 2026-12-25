@@ -9,7 +9,7 @@ const G = window.G = { mode: 'title', t: 0, clock: .1, cam: { x: 0, y: 0 }, keys
 function makePark() {
   const d = SALA, w = new World(d, { name: 'park' }), R = rng(77), pl = d.places;
   w.computeReach(...pl.start);
-  w.spots = {}; for (const k in pl) w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : C.shops[k] ? 74 : 24);
+  const base = k => k.split('_')[0], stalls = []; w.spots = {}; for (const k in pl) { const s = C.shops[base(k)], b = C.banks[k]; w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : s || b ? 74 : 24, s || b ? stalls : null); if (s || b) stalls.push(w.spots[k]); }
   const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r);
   const taken = []; const ok = (x, y, r) => { if (x < 60 || y < 60 || x > w.w - 60 || y > w.h - 60 || near(x, y, 90) || Math.hypot(x - d.flower[0], y - d.flower[1]) < 230) return false; for (const t of taken) if ((t[0] - x) ** 2 + (t[1] - y) ** 2 < r * r) return false; return true; };
   const clearOf = (x, y, r, bad) => { for (let a = -r; a <= r; a += 8) for (let b = -r; b <= r; b += 8) if (bad.includes(w.kind(x + a, y + b))) return false; return true; };
@@ -34,10 +34,11 @@ function makePark() {
   // unfinished street: cones
   for (const b of w.blds) if (b.k === 'shell') for (let i = 0; i < 2; i++) { const p = w.nearest(b.x0 + R() * (b.x1 - b.x0), b.y1 + 10, 10); w.addProp({ k: 'cone', x: p[0], y: p[1], r: 6, s: SP.cone() }); }
   w.pois = [];
-  for (const k of ['banhmi', 'lowlands', 'starbeans', 'cosmo', 'pho', 'cubes', 'sport', 'grocery', 'moto']) shop(w, k, ...w.spots[k]);
+  for (const k in pl) if (C.shops[base(k)]) shop(w, base(k), ...w.spots[k]);
+  for (const k in C.banks) { const [x, y] = w.spots[k], b = C.banks[k]; w.addProp({ k: 'cart', x, y, s: Art.cart(b.n, b.c, '🏦') }); w.solid(x, y - 6, 46, 16); w.pois.push({ t: 'bank', id: k, x, y, n: b.n }); w.lights.push([x, y - 40, 210]); }
   const b = w.spots.bus; w.addProp({ k: 'bus', x: b[0], y: b[1] - 34, s: SP.bus() }); w.fill([[b[0] - 124, b[1] - 60], [b[0] + 124, b[1] - 60], [b[0] + 124, b[1] - 30], [b[0] - 124, b[1] - 30]], K.BLD); w.lights.push([b[0], b[1], 330]);
   w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
-  const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica' }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
+  const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2' }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
   w.flower = { x: d.flower[0], y: d.flower[1] }; w.lights.push([w.flower.x, w.flower.y - 40, 420, 1]);
   w.addProp({ k: 'fount', x: pl.fountain[0], y: pl.fountain[1] });
   w.start = [hm[0] + 10, hm[1] + 34];
@@ -66,15 +67,15 @@ function finish(w) { w.computeReach(...w.start); w.ents = []; w.picks = []; w.in
 const spotFor = k => G.scenes[k.mall ? 'mall' : 'park'].spots[k.id];
 
 // ---------- player
-const newHero = () => ({ x: 0, y: 0, vx: 0, vy: 0, face: 1, back: 0, ph: 0, mv: 0, hp: 100, en: 100, lvl: 1, xp: 0, coins: 20, mai: 0, weapons: ['stick'], w: 'stick', gear: {}, buffs: {}, swing: -1, combo: 0, side: 1, cd: 0, aim: 0, dash: 0, inv: 0, spin: 0, flash: 0, kills: 0, trail: [] });
+const newHero = () => ({ x: 0, y: 0, vx: 0, vy: 0, face: 1, back: 0, ph: 0, mv: 0, hp: 100, en: 100, lvl: 1, xp: 0, coins: 20, mai: 0, weapons: ['stick'], w: 'stick', gear: {}, bank: 0, buffs: {}, swing: -1, combo: 0, side: 1, cd: 0, aim: 0, dash: 0, inv: 0, spin: 0, flash: 0, kills: 0, trail: [] });
 Object.defineProperty(G, 'maxHp', { get: () => 100 + (G.hero.lvl - 1) * 8 + G.hero.mai * 15 });
 const need = l => Math.round(50 * l ** 1.35), KEY = 'sala-save-1';
-function save() { const h = G.hero; try { localStorage.setItem(KEY, JSON.stringify({ lvl: h.lvl, xp: h.xp, coins: h.coins, mai: h.mai, weapons: h.weapons, w: h.w, gear: h.gear, kills: h.kills, saved: G.kids.filter(k => k.st === 'safe').map(k => k.id), maiGot: G.maiGot, won: G.won, clock: G.clock })); } catch (e) { console.warn('save failed', e); } }
+function save() { const h = G.hero; try { localStorage.setItem(KEY, JSON.stringify({ lvl: h.lvl, xp: h.xp, coins: h.coins, mai: h.mai, weapons: h.weapons, w: h.w, gear: h.gear, kills: h.kills, saved: G.kids.filter(k => k.st === 'safe').map(k => k.id), maiGot: G.maiGot, won: G.won, clock: G.clock, bank: h.bank })); } catch (e) { console.warn('save failed', e); } }
 G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
 G.start = cont => {
   Snd.init(); const h = G.hero = newHero(); let s = null; if (cont) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { console.warn(e); }
   G.maiGot = s?.maiGot || []; G.won = s?.won || false; G.clock = s?.clock ?? .1; G.boss = null; G.parts = []; G.nums = []; G.rings = [];
-  if (s) for (const k of ['lvl', 'xp', 'coins', 'mai', 'weapons', 'w', 'gear', 'kills']) h[k] = s[k];
+  if (s) for (const k of ['lvl', 'xp', 'coins', 'mai', 'weapons', 'w', 'gear', 'kills', 'bank']) if (s[k] !== undefined) h[k] = s[k];
   h.hp = G.maxHp;
   for (const k in G.scenes) { const w = G.scenes[k]; w.ents = []; w.picks = []; w.guards = {}; }
   G.kids = C.kids.map((k, i) => { const p = spotFor(k); return { ...k, i, x: p[0], y: p[1], sc: k.mall ? 'mall' : 'park', st: s?.saved?.includes(k.id) ? 'safe' : 'lost', ph: 0, mv: 0, face: 1, t: i }; });
@@ -106,7 +107,7 @@ const spinCost = () => G.hero.gear.charm ? 28 : 42;
 G.spin = () => { const h = G.hero, c = spinCost(); if (h.spin > 0) return; if (h.en < c) { Snd.play('no'); UI.toast('Not enough energy. Grab a coffee.', 1.6); return; } h.en -= c; h.spin = .5; h.inv = Math.max(h.inv, .5); h.spinHit = 0; Snd.play('spin'); };
 // The one action button: shop, enter or rest when it is calm and something is near, otherwise hit.
 const busy = () => G.w.ents.some(z => z.hp > 0 && z.st !== 'idle' && dist(z, G.hero) < 150);
-G.verb = () => G.near && !busy() ? { shop: 'Shop', door: G.near.to === 'park' ? 'Exit' : 'Enter', home: 'Rest' }[G.near.t] : 'Hit';
+G.verb = () => G.near && !busy() ? { shop: 'Shop', bank: 'Bank', door: G.near.to === 'park' ? 'Exit' : 'Enter', home: 'Rest' }[G.near.t] : 'Hit';
 G.action = () => { if (G.mode !== 'play') return; if (G.verb() !== 'Hit') { G.held = 0; G.interact(); } else { G.held = 1; G.attack(); } };
 G.menu = () => { if (G.mode === 'play') { G.mode = 'pause'; UI.show('pause'); } };
 const power = () => (1 + (G.hero.lvl - 1) * .08) * (G.hero.gear.gloves ? 1.2 : 1) * (G.hero.buffs.power ? 2 : 1) * (G.hero.buffs.rage ? 1.3 : 1);
@@ -139,7 +140,7 @@ function findNear() {
 G.interact = () => {
   const n = G.near; if (!n || G.mode !== 'play') return;
   if (n.t === 'home') { G.hero.hp = G.maxHp; G.hero.en = 100; save(); Snd.play('level'); UI.fade(); UI.toast('Rested. Health and energy are full, and the game is saved.', 3); }
-  else if (n.t === 'shop') { G.mode = 'shop'; UI.shop(n.id); } else if (n.t === 'door') { const p = n.to === 'park' ? [G.scenes.park.spots.mall[0], G.scenes.park.spots.mall[1] + 6] : G.scenes.mall.start; setScene(n.to, p); UI.fade(); UI.toast(n.to === 'mall' ? 'Thiso Mall' : 'Sala Park', 2); }
+  else if (n.t === 'shop') { G.mode = 'shop'; UI.shop(n.id); } else if (n.t === 'bank') { G.mode = 'pause'; UI.show('bank'); } else if (n.t === 'door') { const p = n.to === 'park' ? [G.scenes.park.spots.mall[0], G.scenes.park.spots.mall[1] + 6] : G.scenes.mall.start; setScene(n.to, p); UI.fade(); UI.toast(n.to === 'mall' ? 'Thiso Mall' : 'Sala Park', 2); }
 };
 function checkBoss() { if (G.won || G.boss || G.kids.some(k => k.st !== 'safe')) return; const f = G.scenes.park.flower, p = G.scenes.park.nearest(f.x, f.y + 20, 24); G.boss = spawn('boss', p[0], p[1], 'park'); G.boss.cd = 2; UI.toast('All kids are safe. Now someone is singing under the giant flower…', 6); Snd.play('boss'); }
 
@@ -223,7 +224,7 @@ function render(dt) {
   // water shimmer
   if (!w.indoor) { ctx.strokeStyle = 'rgba(210,245,250,.3)'; ctx.lineWidth = 2; ctx.beginPath(); for (let gx = Math.floor(x0 / 70); gx < x1 / 70; gx++) for (let gy = Math.floor(y0 / 46); gy < y1 / 46; gy++) { const q = Math.sin(gx * 12.9 + gy * 78.2) * 43758.5, f = q - Math.floor(q), x = gx * 70 + f * 40 + Math.sin(G.t + f * 9) * 7, y = gy * 46 + f * 23; if (w.kind(x, y) === K.WATER && w.kind(x + 22, y) === K.WATER && Math.sin(G.t * 1.3 + f * 30) > 0) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 11, y - 4, x + 22, y); } } ctx.stroke(); }
   for (const p of w.pois) if (p.t === 'door') { const q = 1 + Math.sin(G.t * 3) * .06; ctx.fillStyle = 'rgba(255,214,102,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 48 * q, 24 * q, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 3; ctx.stroke(); label(p.x, p.y - 30, p.to === 'mall' ? 'THISO MALL' : 'EXIT', '#ffe9a8'); }
-  if (!w.indoor) { ctx.setLineDash([12, 10]); ctx.lineDashOffset = -G.t * 16; ctx.strokeStyle = 'rgba(142,240,168,.85)'; ctx.lineWidth = 3; for (const s of w.safe) { ctx.beginPath(); ctx.ellipse(s.x, s.y, 104, 56, 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); if (G.near?.t !== 'home') label(w.home.x, w.home.y - 74, 'SARICA', '#8ef0a8'); }
+  if (!w.indoor) { ctx.setLineDash([12, 10]); ctx.lineDashOffset = -G.t * 16; ctx.strokeStyle = 'rgba(142,240,168,.85)'; ctx.lineWidth = 3; for (const s of w.safe) { ctx.beginPath(); ctx.ellipse(s.x, s.y, 104, 56, 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]); if (G.near?.t !== 'home') label(w.home.x, w.home.y - 74, 'SARICA B2', '#8ef0a8'); }
   for (const r of G.rings) { ctx.globalAlpha = 1 - r.r / r.max; ctx.strokeStyle = r.c; ctx.lineWidth = r.dmg ? 12 : 6; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1; }
   for (const z of w.ents) if (z.st === 'aim') { ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.ra || 0); ctx.fillStyle = 'rgba(255,70,70,.28)'; ctx.fillRect(0, -13 * z.d.s, 260, 26 * z.d.s); ctx.restore(); }
   // y-sorted drawing
@@ -241,7 +242,7 @@ function render(dt) {
   for (const p of G.parts) if (!p.ghost) { ctx.globalAlpha = Math.min(1, p.l * 4); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
   night(x0, y0, S);
   for (const n of G.nums) { ctx.globalAlpha = Math.min(1, n.l * 3); ctx.font = `900 ${17 * n.s * G.ts}px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = Art.INK; ctx.lineJoin = 'round'; ctx.strokeText(n.t, n.x, n.y); ctx.fillStyle = n.c; ctx.fillText(n.t, n.x, n.y); } ctx.globalAlpha = 1;
-  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, n.y - (n.t === 'shop' ? 122 : 100), touch ? n.n : `Space: ${n.n}`, '#fff'); }
+  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, n.y - (n.t === 'shop' || n.t === 'bank' ? 122 : 100), touch ? n.n : `Space: ${n.n}`, '#fff'); }
   if (G.mode === 'play') arrows(x0, y0, x1, y1);
 }
 function drawHero(h) {

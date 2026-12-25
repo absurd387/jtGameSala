@@ -60,8 +60,8 @@ class World {
     while (q.length) { const i = q.pop(), gx = i % w, gy = i / w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = gx + a, ny = gy + b, j = ny * w + nx; if (nx < 0 || ny < 0 || nx >= w || ny >= this.gh || R[j]) continue; if (this.free(nx * CS + 4, ny * CS + 4, 9)) { R[j] = 1; q.push(j); } } }
   }
   reachable(x, y) { return x > 0 && y > 0 && x < this.w && y < this.h && !!this.reach[(y / CS | 0) * this.gw + (x / CS | 0)]; }
-  nearest(x, y, clear = 22) {
-    for (let r = 0; r < 1400; r += 10) for (let a = 0, n = Math.max(1, r / 5 | 0); a < n; a++) { const t = a / n * 6.283 + 1.57, px = x + Math.cos(t) * r, py = y + Math.sin(t) * r; if (this.reachable(px, py) && this.free(px, py, clear)) return [px, py]; }
+  nearest(x, y, clear = 22, not = null) { // not: other stalls to keep away from; also keeps off the road
+    for (let r = 0; r < 1400; r += 10) for (let a = 0, n = Math.max(1, r / 5 | 0); a < n; a++) { const t = a / n * 6.283 + 1.57, px = x + Math.cos(t) * r, py = y + Math.sin(t) * r; if (this.reachable(px, py) && this.free(px, py, clear) && !(not && (this.hidden(px, py - 10) || this.hidden(px, py - 95) || this.kind(px, py) === K.ROAD || this.kind(px - 36, py) === K.ROAD || this.kind(px + 36, py) === K.ROAD || not.some(q => Math.hypot(q[0] - px, q[1] - py) < 165)))) return [px, py]; }
     return [x, y];
   }
   move(e, dx, dy, r = 9) {
@@ -208,7 +208,7 @@ class Flow {
     const { n, s, dist } = this, cx = (x / s | 0) - this.ox, cy = (y / s | 0) - this.oy; if (cx < 1 || cy < 1 || cx >= n - 1 || cy >= n - 1) return null;
     let best = dist[cy * n + cx], bx = 0, by = 0; if (best >= 65534) best = 65533;
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { if (!a && !b) continue; const v = dist[(cy + b) * n + cx + a]; if (a && b && (dist[cy * n + cx + a] >= 65534 || dist[(cy + b) * n + cx] >= 65534)) continue; if (v < best && this.w.free(x + ((cx + a + this.ox + .5) * s - x) / 2, y + ((cy + b + this.oy + .5) * s - y) / 2, 9)) { best = v; bx = a; by = b; } }
-    if (!bx && !by) return null;
+    if (!bx && !by) { const X = (cx + this.ox + .5) * s - x, Y = (cy + this.oy + .5) * s - y; return dist[cy * n + cx] < 65534 && Math.hypot(X, Y) > 5 ? Math.atan2(Y, X) : null; } // wedged: back to the cell centre first
     const tx = (cx + bx + this.ox + .5) * s - x, ty = (cy + by + this.oy + .5) * s - y; return Math.atan2(ty, tx);
   }
 }
