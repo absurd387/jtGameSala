@@ -9,7 +9,7 @@ const G = window.G = { mode: 'title', t: 0, clock: .1, cam: { x: 0, y: 0 }, keys
 function makePark() {
   const d = SALA, w = new World(d, { name: 'park' }), R = rng(77), pl = d.places;
   w.computeReach(...pl.start);
-  const base = k => k.split('_')[0], isShop = k => C.shops[base(k)] || C.banks[k], lots = []; w.spots = {}; for (const k in pl) if (!isShop(k) && k !== 'beso') { const s = w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : 24); lots.push([s[0], s[1], 130]); }
+  const base = k => k.split('_')[0], isShop = k => C.shops[base(k)] || C.banks[k], lots = []; w.spots = {}; for (const k in pl) if (!isShop(k) && k !== 'beso' && k !== 'bim') { const s = w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : 24); lots.push([s[0], s[1], 130]); }
   const shopLots = []; for (const k of new Set([...C.plots, ...Object.keys(pl)])) if (pl[k] && isShop(k)) { w.spots[k] = w.lot(...pl[k], lots); lots.push(w.spots[k]); shopLots.push(w.spots[k]); }
   const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r) || shopLots.some(s => Math.abs(s[0] - x) < 155 && y > s[1] - 120 && y < s[1] + 190); // keep trees from covering shop fronts
   const taken = []; const ok = (x, y, r) => { if (x < 60 || y < 60 || x > w.w - 60 || y > w.h - 60 || near(x, y, 90) || Math.hypot(x - d.flower[0], y - d.flower[1]) < 230) return false; for (const t of taken) if ((t[0] - x) ** 2 + (t[1] - y) ** 2 < r * r) return false; return true; };
@@ -17,7 +17,7 @@ function makePark() {
   const over = (B, X, y) => X >= B.x0 && X < B.x1 && B.strips.some(s => X >= s.x && X < s.x + s.w && s.y > y && s.y0 < y - 30);
   const cut = (x, y) => w.blds.some(B => B.x1 > x - 60 && B.x0 < x + 60 && B.y1 > y && B.y0 - B.top < y && !over(B, x, y) && [-50, -25, 25, 50].some(o => over(B, x + o, y))); // a wall would slice the crown
   const tree = (x, y, f, v) => { taken.push([x, y]); const sc = .85 + R() * .35; if (!cut(x, y)) w.addProp({ k: 'tree', x, y, r: 7, sh: 40, s: SP[f](v), tall: 1, sc }); };
-  w.addProp = p => Math.abs(p.x - pl.beso[0]) < 210 && p.y > pl.beso[1] - 60 && p.y < pl.beso[1] + 200 ? p : World.prototype.addProp.call(w, p); // nothing grows on Beso's square, and the rest of the map stays as it was
+  w.addProp = p => Math.abs(p.x - pl.beso[0]) < 210 && p.y > pl.beso[1] - 60 && p.y < pl.beso[1] + 200 || Math.abs(p.x - pl.bim[0]) < 105 && p.y > pl.bim[1] - 30 && p.y < pl.bim[1] + 190 ? p : World.prototype.addProp.call(w, p); // nothing grows on Beso's square or in front of Bim, and the rest of the map stays as it was
   for (const f of d.funnels) { const p = w.nearest(f[0], f[1], 16); taken.push(p); w.addProp({ k: 'tree', x: p[0], y: p[1], r: 9, sh: 46, s: SP.funnel(0), tall: 1, sc: .9 + R() * .35 }); w.lights.push([p[0], p[1] - 60, 150]); }
   // street trees, lamps, parked bikes and abandoned cars along the roads
   for (const r of d.roads) { if (r.br) continue; let acc = R() * 100; for (let i = 0; i + 1 < r.p.length; i++) { const [ax, ay] = r.p[i], [bx, by] = r.p[i + 1], L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L; for (; acc < L; acc += 74) for (const s of [-1, 1]) {
@@ -27,7 +27,7 @@ function makePark() {
     else if (q < .76) { if (ok(x, y, 44) && clearOf(x, y, 16, [K.ROAD, K.WATER, K.BLD])) { taken.push([x, y]); w.addProp({ k: 'bike', x, y, r: 15, sh: 20, s: SP.bike(R() * 4 | 0) }); } }
     else if (q < .8 && r.w > 70) { const cx = ax + ux * acc - uy * r.w * .25 * s, cy = ay + uy * acc + ux * r.w * .25 * s; if (ok(cx, cy, 200)) { taken.push([cx, cy]); let a = Math.atan2(uy, ux) + (R() - .5) * .5; w.solid(cx, cy + 10, 46, 30); w.addProp({ k: 'car', x: cx, y: cy + 14, s: Art.car(Math.round(a * 5) / 5, pick(['#d9dde0', '#33363f', '#a5332f', '#3d6d9c', '#e2d2ae'])) }); } } } acc -= L; } }
   // park planting
-  for (let i = 0; i < 14000; i++) {
+  for (let i = 0; i < w.w * w.h / 6800; i++) {
     const x = R() * w.w, y = R() * w.h; if (w.kind(x, y) !== K.GRASS) continue; const inP = d.parks.some(p => WU.inPoly(x, y, p)), wood = !inP && d.forest.some(p => WU.inPoly(x, y, p)); if (!inP && !wood && R() < .75) continue;
     let nw = false; for (let a = 0; a < 6.3; a += .8) if (w.kind(x + Math.cos(a) * 90, y + Math.sin(a) * 90) === K.WATER) nw = true;
     const q = R(); if (!clearOf(x, y, 12, [K.ROAD, K.PATH, K.WATER, K.BLD, K.PITCH])) continue;
@@ -43,14 +43,14 @@ function makePark() {
   w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
   const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2', up: 205 });
   // forecourt: scooters by the kerb, flags and planters beside the lobby
-  for (const [x, y, v] of [[6440, 7132, 0], [6418, 7098, 2], [6396, 7064, 1]]) w.addProp({ k: 'bike', x, y, r: 12, sh: 20, s: SP.bike(v) });
-  for (const [x, y] of [[6374, 7024], [6330, 6950]]) w.addProp({ k: 'x', x, y, r: 4, sh: 6, s: SP.flag() }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
+  for (const [x, y, v] of [[6440, 7132, 0], [6418, 7098, 2], [6396, 7064, 1]]) w.addProp({ k: 'bike', x, y: y + d.n, r: 12, sh: 20, s: SP.bike(v) });
+  for (const [x, y] of [[6374, 7024], [6330, 6950]]) w.addProp({ k: 'x', x, y: y + d.n, r: 4, sh: 6, s: SP.flag() }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
   // rescued kids walk this way: up to the door, then inside
-  w.home.way = [[6497, 7252], [6516, 7219]]; w.home.at = 'inside Sarica B2'; w.bus.way = [[b[0] + 99, b[1] - 8], [b[0] + 99, b[1] - 30]]; w.bus.at = 'on the rescue bus';
+  w.home.way = [[6497, 7252 + d.n], [6516, 7219 + d.n]]; w.home.at = 'inside Sarica B2'; w.bus.way = [[b[0] + 99, b[1] - 8], [b[0] + 99, b[1] - 30]]; w.bus.at = 'on the rescue bus';
   w.flower = { x: d.flower[0], y: d.flower[1] }; w.lights.push([w.flower.x, w.flower.y - 40, 420, 1]);
   w.addProp({ k: 'fount', x: pl.fountain[0], y: pl.fountain[1] });
   // Beso, the giant robot in front of Thiso Mall
-  { const p = w.nearest(...C.bim.at, 34); w.bim = { x: p[0], y: p[1], home: { x: p[0], y: p[1] }, st: 'lie', t: 0, cd: 0, ph: 0, face: 1, wag: 0, bark: 0, trail: [] }; }
+  { const p = w.nearest(...pl.bim, 34); w.bim = { x: p[0], y: p[1], home: { x: p[0], y: p[1] }, st: 'lie', t: 0, cd: 0, ph: 0, face: 1, wag: 0, bark: 0, trail: [] }; }
   delete w.addProp; d.plazas.forEach(p => w.fill(p, K.PATH)); const [ex, ey] = pl.beso; w.addProp({ k: 'beso', x: ex, y: ey, sh: 66 }); w.solid(ex, ey - 8, 62, 22); w.addProp({ k: 'x', x: ex - 118, y: ey + 62, s: SP.beso() }); w.solid(ex - 118, ey + 56, 66, 10); w.lights.push([ex, ey - 130, 330]);
   w.start = [hm[0] + 10, hm[1] + 34];
   finish(w); return w;
@@ -102,7 +102,7 @@ G.start = cont => {
 function setScene(k, p) { G.sc = k; G.w = G.scenes[k]; G.hero.x = p[0]; G.hero.y = p[1]; G.hero.trail = []; for (const q of G.kids) if (q.st === 'follow') { q.sc = k; q.x = p[0]; q.y = p[1]; } G.w.flowT = 0; G.cam.x = p[0]; G.cam.y = p[1]; }
 function flowers() { // hidden blooms: grass spots away from roads
   const w = G.scenes.park, R = rng(4242), P = SALA.parks, cand = []; for (let i = 0; i < 4000 && cand.length < 60; i++) { const x = R() * w.w, y = R() * w.h; if (w.kind(x, y) === K.GRASS && w.reachable(x, y) && (P.some(p => WU.inPoly(x, y, p)) || R() < .05) && cand.every(c => Math.hypot(c[0] - x, c[1] - y) > 260)) cand.push([x, y]); }
-  w.fspots = cand; cand.slice(0, 5).forEach((p, i) => { if (!G.maiGot.includes(i)) w.picks.push({ t: 'fl', k: 'mai', i, x: p[0], y: p[1] }); }); cand.slice(5, 21).forEach(p => w.picks.push({ t: 'fl', k: rf(), x: p[0], y: p[1] }));
+  w.fspots = cand; cand.slice(0, 5).forEach((p, i) => { if (!G.maiGot.includes(i)) w.picks.push({ t: 'fl', k: 'mai', i, x: p[0], y: p[1] }); }); cand.slice(5, 28).forEach(p => w.picks.push({ t: 'fl', k: rf(), x: p[0], y: p[1] }));
 }
 const rf = () => pick(['sala', 'sala', 'sala', 'sen', 'sen', 'giay', 'giay', 'su', 'su']);
 
@@ -138,7 +138,7 @@ function kill(z, a) {
   h.xp += z.d.xp; while (h.xp >= need(h.lvl)) { h.xp -= need(h.lvl); h.lvl++; h.hp = G.maxHp; h.en = 100; Snd.play('level'); UI.toast(`Level ${h.lvl}: stronger, tougher, just as bald`, 2.6); G.rings.push({ x: h.x, y: h.y, r: 10, v: 420, max: 170, c: '#ffe27a' }); }
   if (z.d.boss) { G.won = true; G.boss = null; G.shake = 20; save(); setTimeout(() => { if (G.mode === 'play') { G.mode = 'win'; UI.show('win'); Snd.play('rescue'); } }, 1800); }
 }
-function hurt(d, a) { const h = G.hero; if (h.inv > 0 || h.hp <= 0) return; if (h.buffs.shield) { h.inv = .4; num(h.x, h.y - 66, 'blocked', '#9fe8ff', .9); return; } d = Math.round(d * (h.gear.linen ? .75 : 1)); h.hp -= d; h.inv = .65; h.flash = .16; h.kx = Math.cos(a) * 260; h.ky = Math.sin(a) * 260; G.shake = 9; num(h.x, h.y - 66, '-' + d, '#ff6b6b', 1.2); Snd.play('hurt'); if (h.hp <= 0) { h.hp = 0; h.fall = .01; G.mode = 'dead'; h.lost = Math.floor(h.coins * .25); h.coins -= h.lost; UI.show('dead'); } }
+function hurt(d, a) { const h = G.hero; if (h.inv > 0 || h.hp <= 0) return; if (h.buffs.shield) { h.inv = .4; num(h.x, h.y - 66, 'blocked', '#9fe8ff', .9); return; } d = Math.round(d * (h.gear.linen ? .75 : 1) * (h.gear.helmet ? .85 : 1)); h.hp -= d; h.inv = .65; h.flash = .16; h.kx = Math.cos(a) * 260; h.ky = Math.sin(a) * 260; G.shake = 9; num(h.x, h.y - 66, '-' + d, '#ff6b6b', 1.2); Snd.play('hurt'); if (h.hp <= 0) { h.hp = 0; h.fall = .01; G.mode = 'dead'; h.lost = Math.floor(h.coins * .25); h.coins -= h.lost; UI.show('dead'); } }
 G.revive = () => { const h = G.hero; h.hp = G.maxHp; h.en = 100; h.fall = 0; h.inv = 2.5; h.buffs = {}; h.swing = -1; h.spin = 0; h.dash = 0; for (const k in G.scenes) G.scenes[k].ents = G.scenes[k].ents.filter(z => z.d.boss); if (G.boss) { G.boss.hp = Math.min(G.boss.max, G.boss.hp + 300); } setScene('park', G.scenes.park.start); G.mode = 'play'; UI.show(null); };
 const num = (x, y, t, c, s) => G.nums.push({ x: x + rand(-8, 8), y, t, c, s, l: .8 });
 const goo = (x, y, a, n) => { for (let i = 0; i < n; i++) { const q = a + rand(-.8, .8), v = rand(60, 260); G.parts.push({ x, y, vx: Math.cos(q) * v, vy: Math.sin(q) * v * .7 - 40, g: 420, l: rand(.25, .55), r: rand(2, 5), c: pick(['#7fbf3f', '#a4d65e', '#4f8f34']) }); } };
@@ -251,7 +251,7 @@ function picks(dt) {
   const h = G.hero, w = G.w; for (const p of w.picks) { if (p.life) p.life -= dt; const d = dist(p, h);
     if (p.t === 'coin') { if (p.z > 0 || p.vz > 0) { p.vz -= 420 * dt; p.z = Math.max(0, p.z + p.vz * dt); p.x += p.vx * dt; p.y += p.vy * dt; } else if (d < 110) { p.x += (h.x - p.x) / d * 420 * dt; p.y += (h.y - p.y) / d * 420 * dt; } if (d < 22 && p.z < 12) { p.gone = 1; h.coins += p.v; Snd.play('coin'); } }
     else if (d < 32) { p.gone = 1; const f = C.flowers[p.k]; Snd.play('flower'); if (f.buff) h.buffs[f.buff[0]] = f.buff[1]; if (p.k === 'sala') h.hp = G.maxHp; if (p.k === 'mai') { h.mai++; h.hp = G.maxHp; G.maiGot.push(p.i); save(); } UI.toast(`${f.n}: ${f.d}`, 3); for (let i = 0; i < 16; i++) G.parts.push({ x: p.x, y: p.y - 18, vx: rand(-120, 120), vy: rand(-150, 10), g: 160, l: rand(.4, .9), r: rand(2, 4), c: pick(Art.FL[p.k].slice(0, 2)) }); } }
-  w.picks = w.picks.filter(p => !p.gone && !(p.life <= 0)); bloomT -= dt; if (bloomT < 0) { bloomT = 40; const P = G.scenes.park; if (P.picks.filter(p => p.t === 'fl').length < 18) { const s = pick(P.fspots.slice(5)); if (Math.hypot(s[0] - h.x, s[1] - h.y) > 700 && !P.picks.some(p => p.x === s[0])) P.picks.push({ t: 'fl', k: rf(), x: s[0], y: s[1] }); } }
+  w.picks = w.picks.filter(p => !p.gone && !(p.life <= 0)); bloomT -= dt; if (bloomT < 0) { bloomT = 40; const P = G.scenes.park; if (P.picks.filter(p => p.t === 'fl').length < 24) { const s = pick(P.fspots.slice(5)); if (Math.hypot(s[0] - h.x, s[1] - h.y) > 700 && !P.picks.some(p => p.x === s[0])) P.picks.push({ t: 'fl', k: rf(), x: s[0], y: s[1] }); } }
 }
 
 // ---------- render

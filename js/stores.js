@@ -25,6 +25,8 @@ const LOGO = {
   lahaye: c => { disc(c, 0, 0, 20, '#20303f'); c.strokeStyle = '#d9b36a'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 16, 0, TAU); c.stroke(); c.font = 'italic 700 17px Georgia,serif'; c.fillStyle = '#d9b36a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LH', 0, 1); },
   banhmi: c => { disc(c, 0, 0, 20, '#d9572f'); c.save(); c.rotate(-.5); c.fillStyle = '#f3c26b'; c.beginPath(); c.ellipse(0, 0, 14, 6.5, 0, 0, TAU); c.fill(); for (const x of [-7, 0, 7]) line(c, '#a86a2b', 2, [x - 2, -4], [x + 2, 3]); c.restore(); },
   quanan: c => { disc(c, 0, 0, 20, '#b8442f'); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 1, 11, 0, Math.PI); c.fill(); line(c, '#ffe27a', 2.2, [-3, 0], [6, -13]); line(c, '#ffe27a', 2.2, [2, 0], [11, -11]); },
+  tokyodeli: c => { disc(c, 0, 0, 20, '#fff'); disc(c, 0, -3, 10.5, '#d8232f'); c.fillStyle = '#fff'; rr(c, -11, 1, 22, 11, 5); c.fill(); c.fillStyle = '#ff8a5c'; rr(c, -13, -3, 26, 7, 3.5); c.fill(); for (const x of [-7, 0, 7]) line(c, '#ffe0cf', 1.6, [x - 2, -2], [x + 1, 3]); box(c, -2.5, -3, 5, 15, '#23222a'); },
+  xedap: c => { disc(c, 0, 0, 20, '#1c5fb0'); bikeAt(c, -1, 9, .5, '#ffd23f', '#fff'); },
   trisport: c => { disc(c, 0, 0, 20, '#2c6db5'); bikeAt(c, 0, 9, .5, '#fff', '#fff'); },
   runhub: c => { disc(c, 0, 0, 20, '#e4572e'); shoe(c, 0, 4, 1.15, '#fff'); for (const y of [-7, -2]) line(c, '#ffd9a0', 2, [-15, y], [-8, y]); },
   grocery: c => { disc(c, 0, 0, 20, '#4f9a3f'); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-9, 10); c.quadraticCurveTo(-13, -11, 11, -11); c.quadraticCurveTo(11, 9, -9, 10); c.fill(); line(c, '#4f9a3f', 2, [-10, 12], [5, -5]); },
@@ -77,6 +79,12 @@ const FRONT = {
     box(c, -W / 2, -h, W, h, '#2c3b47'); for (const x of [-64, 64]) { c.fillStyle = '#ffcf86'; c.beginPath(); c.moveTo(x - 23, -5); c.lineTo(x - 23, -42); c.arc(x, -42, 23, Math.PI, 0); c.lineTo(x + 23, -5); c.closePath(); c.fill(); c.strokeStyle = '#d9b36a'; c.lineWidth = 2.4; c.stroke(); line(c, '#d9b36a', 1.6, [x, -65], [x, -5]); line(c, '#d9b36a', 1.6, [x - 23, -42], [x + 23, -42]); box(c, x - 15, -18, 30, 5, '#fff'); box(c, x - 1, -26, 2, 8, '#fff'); disc(c, x, -28, 2.4, '#ff9d3b'); }
     door(c, 0, 62, '#8a5b3a', 34); poly(c, '#8c2f39', [-26, -64], [26, -64], [32, -54], [-32, -54]); for (const x of [-31, 31]) { box(c, x - 2, -52, 4, 8, '#d9b36a'); disc(c, x, -42, 4, '#ffe7a8'); }
   },
+  sushi(c, h, s) {
+    box(c, -W / 2, -h, W, h, '#c9c5bd'); box(c, -86, -60, 172, 56, '#3a2a22'); for (const x of [-84, 20]) { glass(c, x, -58, 64, 52, '#ffd890'); for (let q = x + 8; q < x + 64; q += 8) box(c, q, -58, 1.6, 52, '#6b4630'); box(c, x, -34, 64, 1.8, '#6b4630'); box(c, x, -16, 64, 10, '#8a5b3a'); }
+    door(c, 0, 58, '#ffe0a0', 34); for (let i = 0; i < 4; i++) { box(c, -19 + i * 9.7, -60, 9, 17, i % 2 ? '#1f2a44' : '#26345a'); disc(c, -14.5 + i * 9.7, -51, 2.2, '#fff'); } // split curtain over the door
+    for (const x of [-32, 32]) { disc(c, x, -40, 6.5, '#e2402f'); box(c, x - 4, -48, 8, 2.4, INK); box(c, x - 4, -34.5, 8, 2.4, INK); box(c, x - 6, -41, 12, 1.4, 'rgba(255,220,160,.7)'); }
+    box(c, 60, -30, 26, 26, '#fff'); for (let i = 0; i < 3; i++) { box(c, 63, -26 + i * 7.5, 9, 4, '#ff8a5c'); box(c, 74, -26 + i * 7.5, 9, 4, i % 2 ? '#e2402f' : '#4c8f45'); }
+  },
   eatery(c, h, s) {
     box(c, -W / 2, -h, W, h, '#e8c98a'); box(c, -86, -60, 172, 56, '#5a3b2c'); for (const x of [-60, 0, 60]) { box(c, x, -60, 1, 9, INK); disc(c, x, -48, 4, '#fff0b5'); }
     box(c, -84, -30, 74, 26, '#c9cfd3'); box(c, -84, -33, 74, 4, '#eef2f3'); for (const x of [-70, -46]) { c.fillStyle = '#8e979d'; rr(c, x - 10, -48, 20, 16, 3); c.fill(); for (const q of [-4, 4]) line(c, 'rgba(255,255,255,.6)', 2, [x + q, -50], [x + q + 3, -55], [x + q, -60]); } disc(c, -24, -44, 5.5, '#d9a27a'); box(c, -31, -39, 14, 9, '#fff');
@@ -103,7 +111,7 @@ const FRONT = {
     box(c, -W / 2, -h, W, h, '#8d959b'); box(c, -82, -60, 164, 58, '#39424a'); for (let i = 0; i < 3; i++) box(c, -82, -60 + i * 4, 164, 1.5, '#a9b1b7'); for (let i = 0; i < 7; i++) box(c, -74 + i * 9, -44, 3, 9 + i % 3 * 3, '#c7ccd0'); box(c, 30, -46, 44, 16, '#c8463c'); box(c, 30, -39, 44, 1.5, '#7d2a24'); moto(c, -46, 1, '#e2574c'); moto(c, 4, 1, '#2f7d6b'); moto(c, 56, 1, '#ffb52e');
   },
 };
-const SKY = { familymart: ['#1a9a57', '#fff', '#1b7fc4'], seven: ['#ef7d22', '#13805a', '#e2402f'] };
+const SKY = { familymart: ['#1a9a57', '#fff', '#1b7fc4'], seven: ['#ef7d22', '#13805a', '#e2402f'], tokyodeli: ['#fff', '#fff', '#d8232f'] };
 const cache = {};
 function emblem(id) { return cache['e' + id] || (cache['e' + id] = (() => { const k = canvas(88, 88), c = k.getContext('2d'); c.scale(2, 2); c.translate(22, 22); c.lineCap = 'round'; (LOGO[id] || (q => disc(q, 0, 0, 20, '#8a6238')))(c); c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 20.4, 0, TAU); c.stroke(); return k; })()); }
 // Loose items on the pavement, drawn as small solids so they sort with people.
@@ -119,12 +127,12 @@ const ITEM = {
   crate: n => item('crate' + n, 54, 44, c => { blob(c, 20); poly(c, '#8d5f3d', [-20, -2], [-20, -16], [8, -10], [8, 4]); poly(c, '#a8744a', [8, 4], [8, -10], [20, -17], [20, -3]); poly(c, '#5e3f2a', [-20, -16], [8, -10], [20, -17], [-8, -23]); const F = [['#e2574c', '#f39a2e'], ['#8bc34a', '#f2d13c'], ['#8a4fa0', '#e2574c'], ['#f39a2e', '#5c9a45']][n]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) disc(c, -13 + i * 7 + j * 4, -17 + i * 1.5 - j * 2.4, 4, F[(i + j) % 2]); }),
   moto: col => item('moto' + col, 64, 56, c => { blob(c, 24); moto(c, 0, 0, col); }),
 };
-const OUT = { coffee: s => [[-56, 24, ITEM.cafe(s.c)], [58, 24, ITEM.cafe(s.c)]], resto: () => [[-54, 20, ITEM.dine('#8c2f39')], [56, 20, ITEM.dine('#8c2f39')]], bank: () => [[-74, 7, ITEM.pot()], [22, 7, ITEM.pot()]], pharma: () => [[-72, 8, ITEM.pot()], [72, 8, ITEM.pot()]], eatery: () => [[56, 20, ITEM.dine('#d8303a')]], bikes: () => [[-58, 14, ITEM.bike('#ffb52e')], [52, 14, ITEM.bike('#e2574c')]], green: () => [[-62, 13, ITEM.crate(0)], [-34, 13, ITEM.crate(1)], [38, 13, ITEM.crate(2)], [66, 13, ITEM.crate(3)]], moto: () => [[-60, 16, ITEM.moto('#e2574c')]], running: () => [[-70, 8, ITEM.pot()]], mart: () => [], bakery: () => [[-70, 8, ITEM.pot()]] };
+const OUT = { coffee: s => [[-56, 24, ITEM.cafe(s.c)], [58, 24, ITEM.cafe(s.c)]], resto: () => [[-54, 20, ITEM.dine('#8c2f39')], [56, 20, ITEM.dine('#8c2f39')]], bank: () => [[-74, 7, ITEM.pot()], [22, 7, ITEM.pot()]], pharma: () => [[-72, 8, ITEM.pot()], [72, 8, ITEM.pot()]], sushi: () => [[-56, 20, ITEM.dine('#26345a')], [58, 20, ITEM.dine('#26345a')]], eatery: () => [[56, 20, ITEM.dine('#d8303a')]], bikes: () => [[-58, 14, ITEM.bike('#ffb52e')], [52, 14, ITEM.bike('#e2574c')]], green: () => [[-62, 13, ITEM.crate(0)], [-34, 13, ITEM.crate(1)], [38, 13, ITEM.crate(2)], [66, 13, ITEM.crate(3)]], moto: () => [[-60, 16, ITEM.moto('#e2574c')]], running: () => [[-70, 8, ITEM.pot()]], mart: () => [], bakery: () => [[-70, 8, ITEM.pot()]] };
 
 // ---------- the building: a solid block turned by angle a, seen from the same viewpoint as the rest of the map
 const axes = a => ({ ux: Math.cos(a), uy: Math.sin(a), bx: Math.sin(a), by: -Math.cos(a) }); // u runs along the front, b points to the back
 function plan(x, y, a) { const { ux, uy, bx, by } = axes(a), q = (u, b) => [x + ux * u + bx * b, y + uy * u + by * b]; return { q, p: [q(-HW, 0), q(-HW, D), q(HW, D), q(HW, 0)] }; }
-const WALL = { bank: '#e4e0d6', mart: '#e6ecea', pharma: '#e6eff4', resto: '#2c3b47', eatery: '#e8c98a', bakery: '#f0dcb4', bikes: '#dbe2e7', running: '#35333e', green: '#d3e0bb', moto: '#8d959b' };
+const WALL = { bank: '#e4e0d6', mart: '#e6ecea', pharma: '#e6eff4', resto: '#2c3b47', sushi: '#c9c5bd', eatery: '#e8c98a', bakery: '#f0dcb4', bikes: '#dbe2e7', running: '#35333e', green: '#d3e0bb', moto: '#8d959b' };
 function paint(c, B) {
   const { id, S: s, x, y, a, h } = B, { ux, uy, bx, by } = axes(a), { q } = plan(x, y, a), wall = s.wall || WALL[s.k] || '#6b4a34', up = (p, z) => [p[0], p[1] - z], left = a <= 0, col = s.k === 'coffee' || s.k === 'resto' ? shade(s.c, .92) : s.c;
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -147,7 +155,7 @@ function paint(c, B) {
   poly(c, shade(st ? '#e4e8e6' : s.c, .62), up(r0, z), up(r1, z), up(r1, z - H), up(r0, z - H)); poly(c, shade(st ? '#ffffff' : s.c, 1.25), up(q(-HW, 0), z), up(q(HW, 0), z), up(q(HW, 9), z), up(q(-HW, 9), z));
   const f = q(0, 0); c.save(); c.transform(ux, uy, 0, 1, f[0], f[1]); const Y = -z;
   if (st) { box(c, -HW, Y, HW * 2, H, '#fff'); box(c, -HW, Y, HW * 2, 5, st[0]); if (id === 'seven') { box(c, -HW, Y + H - 9, HW * 2, 4, st[1]); box(c, -HW, Y + H - 5, HW * 2, 5, st[2]); } else box(c, -HW, Y + H - 5, HW * 2, 5, st[2]); } else { box(c, -HW, Y, HW * 2, H, col); box(c, -HW, Y + H - 3, HW * 2, 3, 'rgba(0,0,0,.22)'); }
-  disc(c, -HW + 20, Y + 14, 19.5, INK); disc(c, -HW + 20, Y + 14, 18.6, '#fff'); c.drawImage(emblem(id), -HW + 3, Y - 3, 34, 34); text(c, s.n, 19, Y + H / 2 + (id === 'seven' ? -1.5 : .5), 21, st ? (id === 'seven' ? '#13805a' : '#1b6fae') : '#fff', HW * 2 - 46); c.restore();
+  disc(c, -HW + 20, Y + 14, 19.5, INK); disc(c, -HW + 20, Y + 14, 18.6, '#fff'); c.drawImage(emblem(id), -HW + 3, Y - 3, 34, 34); if (id === 'tokyodeli') { text(c, 'TOKYO', 3, Y + H / 2 - 1, 19, '#1b1a20'); text(c, 'Deli', 60, Y + H / 2 - 1, 19, '#d8232f'); } else text(c, s.n, 19, Y + H / 2 + (id === 'seven' ? -1.5 : .5), 21, st ? (id === 'seven' ? '#13805a' : '#1b6fae') : '#fff', HW * 2 - 46); c.restore();
 }
 // Pay desk used inside the mall.
 function desk(n, col, icon) { return cache['d' + n] || (cache['d' + n] = (() => { const w = 170, H = 120, cv = canvas(w * RS, H * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(85, 104); box(c, -48, -4, 100, 6, 'rgba(20,20,40,.2)'); box(c, -48, -34, 96, 34, col); box(c, -52, -52, 104, 18, '#f3e7d2'); box(c, -52, -36, 104, 3, '#cdb994'); for (let x = -40; x < 44; x += 16) box(c, x, -28, 10, 22, 'rgba(255,255,255,.16)'); box(c, 14, -64, 20, 17, '#33323b'); box(c, 16, -62, 16, 10, '#8fe0f2'); c.font = '20px "Segoe UI Emoji","Apple Color Emoji",Arial'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(icon, -24, -43); for (const x of [-44, 44]) box(c, x - 1.5, -84, 3, 46, '#6b5a4e'); rr(c, -68, -100, 136, 22, 5); c.fillStyle = INK; c.fill(); text(c, n, 0, -88.5, 14, '#ffe9b0', 124); return { cv, ax: 85, ay: 104, w, h: H }; })()); }

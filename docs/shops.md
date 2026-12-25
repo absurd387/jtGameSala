@@ -16,6 +16,8 @@ Emblems are original drawings in each brand's colours, not copies of the real lo
 | Trung Nguyên E-Coffee | 6 D9 (Sarica) |
 | Thế Giới Chạy Bộ (running shop) | 68 Nguyễn Cơ Thạch, position estimated from the number |
 | La Haye | 24/22 Số 5 |
+| Tokyo Deli | 60 B2 street (Sarina) |
+| Xedap.vn | Sarina A.003, 62 Hoàng Thế Thiện. In the game it faces B2 street, about 35 m away |
 | Sacombank | 70 Nguyễn Cơ Thạch |
 | Vietcombank | 72 Nguyễn Cơ Thạch |
 | VietinBank | 103 Nguyễn Cơ Thạch |
@@ -26,3 +28,5 @@ Emblems are original drawings in each brand's colours, not copies of the real lo
 | Bánh Mì Sài Gòn, Starbucks, Cosmic Cafe, Quán ăn, Trisport, Happy Green, Tigit, Cubes Asia | OpenStreetMap |
 
 Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed; its entrance is at the inside corner on the west side of the south building, facing the drop-off loop. The facade and lobby are drawn after public street-level photos.
+
+VAS (Vietnam Australia International School) stands on its OpenStreetMap outline at 1 Bùi Thiện Ngộ, with its pitch and running track. It is scenery only.

@@ -154,7 +154,7 @@ class World {
     // paved lots under buildings
     for (const b of this.blds) if (vis([b.x0, b.y0, b.x1, b.y1])) {
       trace(c, b.p); const v = b.k === 'villa';
-      c.lineWidth = v ? 34 : 90; c.strokeStyle = b.k === 'shell' ? '#b5a184' : v ? '#cdbfa4' : '#cfc8bb'; c.stroke();
+      c.lineWidth = v ? 34 : 90; c.strokeStyle = b.k === 'school' ? '#d8cdb6' : b.k === 'shell' ? '#b5a184' : v ? '#cdbfa4' : '#cfc8bb'; c.stroke();
     }
     for (const p of d.tracks) if (vis(p.b)) { trace(c, p); c.fillStyle = '#c4573f'; c.fill(); c.save(); c.clip(); c.strokeStyle = 'rgba(255,255,255,.6)'; for (const w of [28, 56, 84]) { c.lineWidth = w; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(); c.lineWidth = w - 3; c.strokeStyle = '#c4573f'; c.stroke(); } c.restore(); }
     for (const p of d.pitches) if (vis(p.b)) { trace(c, p); const big = (p.b[2] - p.b[0]) > 420; c.fillStyle = big ? '#5f9f3f' : '#3f86a5'; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); }

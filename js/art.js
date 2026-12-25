@@ -15,6 +15,7 @@ const PAL = {
 function building(c, B, R) {
   if (B.k === 'store') return Stores.paint(c, B);
   if (B.k === 'lobby') return lobby(c, B);
+  if (B.k === 'school') return school(c, B, R);
   const p = B.p, n = p.length, h = B.h, P = PAL[B.k] || PAL.shop, seg = [];
   for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; if (b[0] < a[0] - .5) seg.push([b, a]); }
   seg.sort((s, t) => (s[0][1] + s[1][1]) - (t[0][1] + t[1][1]));
@@ -37,6 +38,21 @@ function building(c, B, R) {
     else { if (B.k === 'terrace') { c.fillStyle = '#e9cbbb'; c.fillRect(sign.L / 2 - tw / 2, -h + 1, tw, 24); } c.fillStyle = '#8c3b2e'; c.fillText(B.s, sign.L / 2, -h + 13); }
     c.restore();
   }
+}
+// VAS school: a curved white building dotted with small windows in bright frames, with a planted roof.
+function school(c, B, R) {
+  const p = B.p, n = p.length, h = B.h, C = ['#e2402f', '#ffc529', '#3fae5a', '#2f8fd0', '#f08a2c'], box = (x, y, w, H, f) => { c.fillStyle = f; c.fillRect(x, y, w, H); };
+  p.map((a, i) => [p[(i + 1) % n], a]).filter(([a, b]) => b[0] > a[0] + .5).sort((s, t) => s[0][1] + s[1][1] - t[0][1] - t[1][1]).forEach(([a, b]) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; c.save(); c.transform(ux, uy, 0, 1, a[0], a[1]); box(-.6, -h, L + 1.2, h, shade('#fbfaf6', .86 + ux * .09 - uy * .12));
+    box(0, -20, L, 20, '#8fb3bf'); box(0, -20, L, 3, 'rgba(40,50,70,.35)'); for (let x = 5; x < L - 3; x += 20) box(x, -18, 4, 18, '#f4f2ec'); // glazed ground floor behind columns
+    const m = Math.max(1, Math.floor(L / 19)), w = L / m; for (let f = 0; f < 4; f++) for (let i = 0; i < m; i++) { if (R() < .2 || L < 14) continue; const s = 7 + R() * 5, x = i * w + (w - s) * R(), y = -h + 7 + f * 16.5 + R() * 3; if (R() < .45) box(x - 1.8, y - 1.8, s + 3.6, s + 3.6, C[R() * 5 | 0]); else box(x - 1.2, y - 1.2, s + 2.4, s + 2.4, '#d9d6cf'); box(x, y, s, s, R() < .2 ? '#ffe08a' : '#48606e'); box(x, y, s * .45, s * .45, 'rgba(255,255,255,.3)'); }
+    c.restore(); });
+  const t = p.map(q => [q[0], q[1] - h]); WU.trace(c, t); c.fillStyle = '#e4dccb'; c.fill(); c.save(); c.clip(); c.lineWidth = 64; c.strokeStyle = '#d3c8b2'; c.stroke(); c.lineWidth = 42; c.strokeStyle = '#7fb257'; c.stroke(); c.lineWidth = 24; c.strokeStyle = '#efe9dc'; c.stroke();
+  for (let i = 0; i < 130; i++) { const x = B.x0 + R() * (B.x1 - B.x0), y = B.y0 - h + R() * (B.y1 - B.y0); if (!WU.inPoly(x, y, t)) continue; if (i % 3) { c.fillStyle = ['#4c8f45', '#6aa648', '#8cc152'][i % 5 % 3]; c.beginPath(); c.ellipse(x, y, 9 + R() * 12, 6 + R() * 6, 0, 0, TAU); c.fill(); } else if (i % 9 === 0) { box(x - 13, y - 9, 26, 15, '#cfd6d8'); box(x - 13, y + 4, 26, 3, '#9aa4a8'); } }
+  c.restore(); c.lineWidth = 5; c.strokeStyle = '#fff'; WU.trace(c, t); c.stroke(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(70,55,75,.5)'; c.stroke();
+  // name board standing on the front edge of the roof
+  const s = p.reduce((a, q) => q[1] > a[1] ? q : a), X = s[0] - 175, Y = s[1] - h - 62; for (const o of [-80, 80]) box(X + o - 2, Y + 16, 4, 40, '#8d959b'); c.fillStyle = '#17408b'; rr(c, X - 118, Y - 30, 236, 52, 6); c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); box(X - 118, Y + 13, 236, 4, '#e2402f');
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = `900 30px ${FONT}`; c.fillText('VAS', X - 74, Y - 6); c.font = `700 12.5px ${FONT}`; c.fillText('Vietnam Australia', X + 38, Y - 14); c.fillText('International School', X + 38, Y + 2);
 }
 const BLOOM = ['#d8327e', '#ee5f9d', '#c42a6a'];
 // Sarica: pink granite with louvre bands and ribbon windows, a grey canopy over brown shopfronts, bougainvillea spilling off the terrace.

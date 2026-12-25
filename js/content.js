@@ -18,6 +18,8 @@ window.CONTENT = {
     double:  { n: 'Double phin', i: '☕', d: 'Full energy, energy refills faster for 90s', p: 18, en: 999, buff: ['focus', 90] },
     grill:   { n: 'Grilled plate', i: '🍽️', d: 'Full health, stronger hits for 40s', p: 40, hp: 999, buff: ['rage', 40] },
     aid:     { n: 'First aid kit', i: '🩹', d: 'Full health', p: 22, hp: 999 },
+    sushi:   { n: 'Sushi platter', i: '🍣', d: '+90 health, slow healing for 45s', p: 36, hp: 90, buff: ['regen', 45] },
+    matcha:  { n: 'Iced matcha', i: '🍵', d: 'Full energy, energy refills faster for 60s', p: 15, en: 999, buff: ['focus', 60] },
     coconut: { n: 'Dừa tươi', i: '🥥', d: '+30 health, +60 energy', p: 10, hp: 30, en: 60 },
   },
   // Order in which shop buildings claim a plot. Chosen by trial so each lands as near its real address as possible.
@@ -30,6 +32,7 @@ window.CONTENT = {
   gear: {
     shoes:  { n: 'Running shoes', i: '👟', d: 'Move 12% faster, always', p: 60 },
     gloves: { n: 'Riding gloves', i: '🧤', d: '+20% damage, always', p: 90 },
+    helmet: { n: 'Bike helmet', i: '⛑️', d: 'Take 15% less damage, always', p: 75 },
     linen:  { n: 'Quilted linen shirt', i: '👕', d: 'Take 25% less damage. Still breathable.', p: 110 },
     charm:  { n: 'Lotus charm', i: '🪷', d: 'Spin attack costs less energy', p: 80 },
   },
@@ -47,6 +50,8 @@ window.CONTENT = {
     cosmic:    { k: 'coffee', wall: '#cfc4ea', n: 'Cosmic Cafe', c: '#5a4a9c', i: '🧋', food: ['trasua', 'cafe'] },
     quanan:    { k: 'eatery', n: 'Quán ăn', c: '#b8442f', i: '🍜', food: ['pho', 'coconut'] },
     cubes:     { k: 'coffee', wall: '#aeb4ba', n: 'Cubes Asia', c: '#33323b', i: '☕', food: ['cafe', 'coconut'] },
+    tokyodeli: { k: 'sushi', n: 'Tokyo Deli', c: '#d8232f', i: '🍣', food: ['sushi', 'matcha'] },
+    xedap:     { k: 'bikes', n: 'Xedap.vn', c: '#1c5fb0', i: '🚲', gear: ['helmet', 'gloves'] },
     trisport:  { k: 'bikes', n: 'Trisport', c: '#2c6db5', i: '🏅', weapons: { bat: 45 } },
     runhub:    { k: 'running', n: 'Thế Giới Chạy Bộ', c: '#e4572e', i: '🏃', gear: ['shoes'] },
     grocery:   { k: 'green', n: 'Happy Green', c: '#4f9a3f', i: '🥬', food: ['coconut', 'banhmi'], gear: ['charm'] },
@@ -71,8 +76,8 @@ window.CONTENT = {
     guard:  { hp: 130, sp: 48, dmg: 20, r: 34, xp: 26, coin: 12, s: 1.25, w: 8, heavy: 1 },
     boss:   { hp: 3000, sp: 80, dmg: 24, r: 52, xp: 400, coin: 200, s: 1.95, heavy: 1, boss: 1 },
   },
-  // Bim the bulldog: sleeps at "at", wakes when a zombie comes within "near", never strays past "leash"
-  bim: { at: [5920, 5130], near: 210, leash: 430, sp: 275, dmg: 14 },
+  // Bim the bulldog: sleeps at its place on the map (tools/build-map.mjs), wakes when a zombie comes within "near", never strays past "leash"
+  bim: { near: 210, leash: 430, sp: 275, dmg: 14 },
   kids: [
     { id: 'kidPark', n: 'Bống', at: 'canal-side park' }, { id: 'kidTrack', n: 'Tí', at: 'running track' },
     { id: 'kidVilla', n: 'Na', at: 'villa lanes' }, { id: 'kidEast', n: 'Bin', at: 'east shophouses' },
