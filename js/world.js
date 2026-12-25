@@ -21,7 +21,7 @@ class World {
     this.chunks = new Map(); this.props = []; this.cols = new Map(); this.lights = [];
     const l = k => d[k] || [];
     for (const k of ['roads', 'paths']) for (const r of l(k)) { r.b = bbox(r.p); }
-    for (const k of ['parks', 'forest', 'water', 'pitches', 'pools', 'tracks']) l(k).forEach(p => p.b = bbox(p));
+    for (const k of ['parks', 'forest', 'water', 'pitches', 'pools', 'tracks', 'plazas']) l(k).forEach(p => p.b = bbox(p));
     for (const k of ['tracks', 'pitches']) l(k).forEach(p => this.fill(p, K.PITCH));
     l('paths').forEach(r => this.line(r.p, r.w, K.PATH));
     l('roads').forEach(r => this.line(r.p, r.w, K.ROAD));
@@ -59,6 +59,8 @@ class World {
     const R = this.reach = new Uint8Array(this.grid.length), w = this.gw, q = [(y / CS | 0) * w + (x / CS | 0)]; R[q[0]] = 1;
     while (q.length) { const i = q.pop(), gx = i % w, gy = i / w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = gx + a, ny = gy + b, j = ny * w + nx; if (nx < 0 || ny < 0 || nx >= w || ny >= this.gh || R[j]) continue; if (this.free(nx * CS + 4, ny * CS + 4, 9)) { R[j] = 1; q.push(j); } } }
   }
+  // Where a zombie can walk: the reachable cells minus those taken up by trunks, lamps and parked bikes.
+  computeNav() { const N = this.nav = this.reach.slice(); for (const l of this.cols.values()) for (const c of l) { const m = c.r + 8; for (let gy = (c.y - m) / CS | 0; gy <= (c.y + m) / CS; gy++) for (let gx = (c.x - m) / CS | 0; gx <= (c.x + m) / CS; gx++) if (Math.hypot(gx * CS + 4 - c.x, gy * CS + 4 - c.y) < m) N[gy * this.gw + gx] = 0; } }
   reachable(x, y) { return x > 0 && y > 0 && x < this.w && y < this.h && !!this.reach[(y / CS | 0) * this.gw + (x / CS | 0)]; }
   nearest(x, y, clear = 22) {
     for (let r = 0; r < 1400; r += 10) for (let a = 0, n = Math.max(1, r / 5 | 0); a < n; a++) { const t = a / n * 6.283 + 1.57, px = x + Math.cos(t) * r, py = y + Math.sin(t) * r; if (this.reachable(px, py) && this.free(px, py, clear)) return [px, py]; }
@@ -162,6 +164,7 @@ class World {
     for (const r of d.roads) if (vis(r.b)) { trace(c, r.p, false); c.lineWidth = r.w + 62; c.strokeStyle = '#d6cfc1'; c.stroke(); }
     const paths = l => { for (const r of l) { trace(c, r.p, false); c.lineWidth = r.w + 5; c.strokeStyle = '#9d9788'; c.stroke(); } for (const r of l) { trace(c, r.p, false); c.lineWidth = r.w; c.strokeStyle = r.c === 'cycleway' ? '#b9685a' : '#dcd7cb'; c.stroke(); if (r.c === 'steps') { c.lineCap = 'butt'; c.setLineDash([4, 8]); c.lineWidth = r.w - 4; c.strokeStyle = '#aaa394'; c.stroke(); c.setLineDash([]); c.lineCap = 'round'; } } };
     paths(d.paths.filter(r => vis(r.b)));
+    for (const p of d.plazas) if (vis(p.b)) { trace(c, p); c.lineWidth = 6; c.strokeStyle = '#a89f91'; c.stroke(); c.fillStyle = '#d9d3c8'; c.fill(); c.save(); c.clip(); c.lineWidth = 9; c.strokeStyle = 'rgba(120,112,125,.35)'; const [x, y] = d.places.beso; for (const r of [120, 205]) { c.beginPath(); c.ellipse(x, y, r, r * .55, 0, 0, 7); c.stroke(); } c.restore(); }
     // paver joints on every light surface
     this.pavers(c, X, Y);
     // water
@@ -215,21 +218,43 @@ class World {
 }
 const off = (p, o) => p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [q[0] - (b[1] - a[1]) / L * o, q[1] + (b[0] - a[0]) / L * o]; });
 
-// Flow field: zombies follow this towards the hero around walls and water.
+// Flow field: zombies follow this towards the hero around walls, water, trees and parked bikes.
+// It works on the collision grid itself, so any gap a zombie fits through counts as a way.
 class Flow {
-  constructor(n = 72, s = 32) { this.n = n; this.s = s; this.dist = new Uint16Array(n * n); this.ox = this.oy = 0; }
+  constructor(n = 288, s = CS) { this.n = n; this.s = s; this.dist = new Uint16Array(n * n); this.q = new Int32Array(n * n); this.ox = this.oy = 0; }
   compute(w, x, y) {
-    this.w = w; const { n, s, dist } = this; this.ox = (x / s | 0) - (n >> 1); this.oy = (y / s | 0) - (n >> 1); dist.fill(65535);
-    const q = new Int32Array(n * n); let a = 0, b = 0; const st = (n >> 1) * n + (n >> 1); dist[st] = 0; q[b++] = st;
-    while (a < b) { const i = q[a++], cx = i % n, cy = i / n | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue; const j = ny * n + nx; if (dist[j] !== 65535) continue; if (!w.free((nx + this.ox + .5) * s, (ny + this.oy + .5) * s, 9)) { dist[j] = 65534; continue; } if (!w.free((nx + this.ox + .5 - dx / 2) * s, (ny + this.oy + .5 - dy / 2) * s, 9)) continue; dist[j] = dist[i] + 1; q[b++] = j; } }
+    this.w = w; const { n, s, dist, q } = this, h = n >> 1, nav = w.nav; this.ox = (x / s | 0) - h; this.oy = (y / s | 0) - h; dist.fill(65535);
+    let a = 0, b = 0; const c = this.close(x, y, 6, (gx, gy) => nav[gy * w.gw + gx] ? 1 : 0); if (!c) return; dist[c[1] * n + c[0]] = 0; q[b++] = c[1] * n + c[0];
+    while (a < b) {
+      const i = q[a++], cx = i % n, cy = i / n | 0, d = dist[i] + 1;
+      for (let k = 0; k < 4; k++) { const nx = cx + (k === 0) - (k === 1), ny = cy + (k === 2) - (k === 3), gx = nx + this.ox, gy = ny + this.oy; if (nx < 0 || ny < 0 || nx >= n || ny >= n || gx < 0 || gy < 0 || gx >= w.gw || gy >= w.gh) continue; const j = ny * n + nx; if (dist[j] !== 65535 || !nav[gy * w.gw + gx]) continue; dist[j] = d; q[b++] = j; }
+    }
   }
-  dir(x, y) {
-    const { n, s, dist } = this, cx = (x / s | 0) - this.ox, cy = (y / s | 0) - this.oy; if (cx < 1 || cy < 1 || cx >= n - 1 || cy >= n - 1) return null;
-    const X = (cx + this.ox + .5) * s - x, Y = (cy + this.oy + .5) * s - y, mid = Math.hypot(X, Y) < 7; let best = dist[cy * n + cx], bx = 0, by = 0; if (best >= 65534) best = 65533;
-    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { if (!a && !b) continue; const v = dist[(cy + b) * n + cx + a]; if (a && b && (dist[cy * n + cx + a] >= 65534 || dist[(cy + b) * n + cx] >= 65534)) continue; if (v < best && (this.w.free(x + ((cx + a + this.ox + .5) * s - x) / 2, y + ((cy + b + this.oy + .5) * s - y) / 2, 9) || mid && !(a && b) && this.w.free(x + X + a * s / 2, y + Y + b * s / 2, 9))) { best = v; bx = a; by = b; } }
-    if (!bx && !by) { return dist[cy * n + cx] < 65534 && Math.hypot(X, Y) > 5 ? Math.atan2(Y, X) : null; } // wedged: back to the cell centre first
-    const tx = (cx + bx + this.ox + .5) * s - x, ty = (cy + by + this.oy + .5) * s - y; return Math.atan2(ty, tx);
+  // Closest cell to a point that passes the test, as [column, row] of this field.
+  close(x, y, r, test) {
+    const { n, s } = this, cx = (x / s | 0) - this.ox, cy = (y / s | 0) - this.oy; let best = null, bd = 1e9;
+    for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const nx = cx + a, ny = cy + b, gx = nx + this.ox, gy = ny + this.oy; if (nx < 0 || ny < 0 || nx >= n || ny >= n || gx < 0 || gy < 0 || gx >= this.w.gw || gy >= this.w.gh) continue; const d = Math.hypot((gx + .5) * s - x, (gy + .5) * s - y); if (d < bd && test(gx, gy, nx, ny)) { bd = d; best = [nx, ny]; } }
+    return best;
   }
+  // Heading for a walker e. It keeps to one waypoint until it gets there, otherwise two equally good ways make it dither in a corner.
+  dir(x, y, e = {}) {
+    let p = e.way; if (!p || --p[2] < 0 || Math.hypot(p[0] - x, p[1] - y) < 2.5) p = e.way = this.next(x, y);
+    return p ? Math.atan2(p[1] - y, p[0] - x) : null;
+  }
+  next(x, y) {
+    const { n, s, dist } = this, at = (a, b) => a < 0 || b < 0 || a >= n || b >= n ? 65535 : dist[b * n + a], X = a => (a + this.ox + .5) * s, Y = b => (b + this.oy + .5) * s;
+    let cx = (x / s | 0) - this.ox, cy = (y / s | 0) - this.oy; if (cx < 0 || cy < 0 || cx >= n || cy >= n) return null;
+    if (at(cx, cy) === 65535) { const c = this.close(x, y, 6, (gx, gy, a, b) => at(a, b) < 65535); return c && [X(c[0]), Y(c[1]), 20]; } // pushed off the way: step back onto it
+    // look a few steps down the way and head for the furthest one in a straight line; in a tight corner, centre up first
+    let tx = X(cx), ty = Y(cy);
+    for (let i = 0; i < 9; i++) {
+      let best = at(cx, cy), bx = 0, by = 0; if (!best) break;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const v = at(cx + a, cy + b); if (v < best && !(a && b && (at(cx + a, cy) === 65535 || at(cx, cy + b) === 65535))) { best = v; bx = a; by = b; } }
+      cx += bx; cy += by; if (!this.open(x, y, X(cx), Y(cy))) { if (!i && Math.hypot(tx - x, ty - y) < 1) { tx = X(cx); ty = Y(cy); } break; } tx = X(cx); ty = Y(cy);
+    }
+    return Math.hypot(tx - x, ty - y) > .5 ? [tx, ty, 90] : null;
+  }
+  open(x0, y0, x1, y1) { const m = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 1; i <= m; i++) { const x = x0 + (x1 - x0) * i / m, y = y0 + (y1 - y0) * i / m; if (!this.w.free(x, y, 9) || !this.w.nav[(y / CS | 0) * this.w.gw + (x / CS | 0)]) return false; } return true; }
 }
 Object.assign(window, { World, Flow, WU: { K, CS, RS, CH, ST, rng, bbox, canvas, area, inPoly, trace, off } });
 })();

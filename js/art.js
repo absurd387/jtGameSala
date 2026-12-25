@@ -165,6 +165,8 @@ const SP = {
   cone: () => sprite('cone', 24, 30, 12, 26, c => { c.fillStyle = '#e8622c'; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, -20); c.lineTo(2, -20); c.lineTo(9, 0); c.fill(); c.fillStyle = '#fff'; c.fillRect(-5, -11, 10, 4); }),
   table: () => sprite('table', 80, 60, 40, 42, c => { c.fillStyle = '#d14b3d'; for (const [x, y] of [[-26, 0], [26, 0], [0, 10]]) { rr(c, x - 7, y - 10, 14, 12, 3); c.fill(); } c.fillStyle = '#8c8a88'; c.fillRect(-3, -14, 6, 14); c.fillStyle = '#e8edf0'; c.beginPath(); c.ellipse(0, -18, 22, 11, 0, 0, TAU); c.fill(); c.fillStyle = '#c84b32'; c.beginPath(); c.ellipse(-6, -19, 6, 3.4, 0, 0, TAU); c.fill(); c.fillStyle = '#6fae52'; c.beginPath(); c.arc(8, -19, 3, 0, TAU); c.fill(); }),
   plant: () => sprite('plant', 60, 80, 30, 72, (c, R) => { c.fillStyle = '#c9a27a'; c.beginPath(); c.moveTo(-13, -18); c.lineTo(13, -18); c.lineTo(9, 0); c.lineTo(-9, 0); c.fill(); for (let i = 0; i < 9; i++) { const a = -Math.PI + i / 8 * Math.PI; c.strokeStyle = i % 2 ? '#3f8445' : '#67a64e'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -18); c.quadraticCurveTo(Math.cos(a) * 12, -40, Math.cos(a) * 24, -34 + Math.sin(a) * 26); c.stroke(); } }),
+  beso: () => sprite('beso', 150, 60, 75, 50, c => { // the name in big white letters
+    c.fillStyle = 'rgba(24,20,45,.22)'; c.beginPath(); c.ellipse(4, 1, 68, 7, 0, 0, TAU); c.fill(); c.font = `900 46px ${FONT}`; c.textAlign = 'center'; for (let i = 5; i >= 0; i--) { c.fillStyle = i ? '#a9aeb8' : '#fff'; c.fillText('BESO', i * .8, -i * .6, 132); } c.lineWidth = 1.2; c.strokeStyle = INK; c.strokeText('BESO', 0, 0, 132); }),
   bus: () => sprite('bus', 270, 130, 135, 112, c => { c.fillStyle = 'rgba(20,20,40,.25)'; c.beginPath(); c.ellipse(8, 2, 128, 14, 0, 0, TAU); c.fill(); c.fillStyle = '#2f8f6a'; rr(c, -122, -92, 244, 84, 12); c.fill(); c.fillStyle = '#e8f2ea'; rr(c, -122, -92, 244, 24, 12); c.fill(); c.fillStyle = '#ffcf3d'; c.fillRect(-122, -32, 244, 8); c.fillStyle = '#23323c'; for (let i = 0; i < 5; i++) { rr(c, -112 + i * 38, -70, 32, 30, 4); c.fill(); } rr(c, 82, -72, 34, 58, 4); c.fill(); c.fillStyle = 'rgba(255,230,150,.5)'; for (let i = 0; i < 5; i++) c.fillRect(-108 + i * 38, -66, 12, 20); for (const x of [-78, 58]) { c.fillStyle = '#1e1d24'; c.beginPath(); c.arc(x, -8, 15, 0, TAU); c.fill(); c.fillStyle = '#a9adb2'; c.beginPath(); c.arc(x, -8, 7, 0, TAU); c.fill(); } c.fillStyle = '#1f5f47'; c.font = `800 15px ${FONT}`; c.textAlign = 'center'; c.fillText('SALA RESCUE BUS', -20, -75); }),
 };
 function car(ang, col) { const k = 'car' + ang.toFixed(1) + col; return sprite(k, 150, 130, 75, 75, c => {
@@ -248,5 +250,38 @@ function pavilion() { return sprite('pavilion', 440, 400, 220, 230, c => {
   c.lineWidth = 14; c.strokeStyle = '#ffd27a'; c.beginPath(); c.arc(0, 0, 78, 0, TAU); c.stroke(); c.lineWidth = 4; c.strokeStyle = '#fff2c8'; c.stroke();
   c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, 0, 70, 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over';
   c.strokeStyle = '#c23a62'; c.lineWidth = 7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(Math.cos(i * Math.PI / 2 + .8) * 72, Math.sin(i * Math.PI / 2 + .8) * 72); c.lineTo(0, 0); c.stroke(); } c.fillStyle = '#ffd95a'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill(); c.fillStyle = '#ff9a3d'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(Math.cos(i * .698) * 11, Math.sin(i * .698) * 11, 3, 0, TAU); c.fill(); } c.restore(); }); }
-window.Art = { building, SP, car, put, human, weapon, flower, pavilion, LOOK, KID, FL, shade, rr, INK, FONT, TAU };
+// ---------- Beso, the giant robot on the square by the mall: white shell, black visor with LED eyes, a round LED heart, ball-tipped antennas.
+const cap = (c, x0, y0, x1, y1, w, col = '#e9ebee') => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineWidth = w + 3; c.strokeStyle = INK; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+const shell = (c, cx, cy, r) => { const g = c.createRadialGradient(cx - r * .3, cy - r * .5, r * .1, cx, cy, r * 1.15); g.addColorStop(0, '#fff'); g.addColorStop(.6, '#eceef1'); g.addColorStop(1, '#b4bac6'); return g; };
+const visor = c => { c.beginPath(); c.moveTo(-50, -196); c.quadraticCurveTo(-46, -207, -34, -206); c.quadraticCurveTo(0, -200, 34, -206); c.quadraticCurveTo(46, -207, 50, -196); c.quadraticCurveTo(57, -172, 41, -155); c.quadraticCurveTo(0, -183, -41, -155); c.quadraticCurveTo(-57, -172, -50, -196); c.closePath(); };
+const besoArm = () => sprite('besoarm', 110, 70, 12, 35, c => { // points right from the shoulder
+  c.lineWidth = 2; c.strokeStyle = INK; for (const [a, l] of [[-1.15, 17], [-.5, 22], [.02, 23], [.5, 20], [1.05, 15]]) cap(c, 58, 0, 58 + Math.cos(a) * l, Math.sin(a) * l, 6.5); c.lineWidth = 2; c.strokeStyle = INK;
+  c.fillStyle = shell(c, 57, 0, 12); c.beginPath(); c.arc(57, 0, 11, 0, TAU); c.fill(); c.stroke(); c.fillStyle = shell(c, 32, -2, 20); c.beginPath(); c.moveTo(17, -9); c.lineTo(46, -11.5); c.lineTo(46, 11.5); c.lineTo(17, 9); c.closePath(); c.fill(); c.stroke(); c.fillStyle = shell(c, 8, 0, 12); rr(c, -6, -10, 24, 20, 9); c.fill(); c.stroke(); });
+const besoBody = () => sprite('besobody', 250, 260, 125, 248, c => {
+  c.lineWidth = 2; c.strokeStyle = INK;
+  for (const q of [-1, 1]) { c.save(); c.scale(q, 1); c.fillStyle = shell(c, 20, -34, 40); c.beginPath(); c.moveTo(2, -52); c.lineTo(38, -74); c.quadraticCurveTo(47, -44, 42, -16); c.quadraticCurveTo(49, -10, 47, -2); c.quadraticCurveTo(27, 7, 7, -1); c.quadraticCurveTo(4, -24, 2, -52); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 1.2; c.beginPath(); c.moveTo(7, -14); c.quadraticCurveTo(24, -8, 42, -16); c.stroke(); c.restore(); c.lineWidth = 2; }
+  c.fillStyle = shell(c, 0, -84, 42); c.beginPath(); c.moveTo(-26, -118); c.quadraticCurveTo(-42, -92, -38, -73); c.quadraticCurveTo(-20, -58, 0, -45); c.quadraticCurveTo(20, -58, 38, -73); c.quadraticCurveTo(42, -92, 26, -118); c.closePath(); c.fill(); c.stroke();
+  for (const q of [-1, 1]) { cap(c, q * 72, -174, q * 113, -170, 1.6, '#8d95a0'); c.lineWidth = 1.8; c.strokeStyle = INK; c.fillStyle = '#fff'; c.beginPath(); c.arc(q * 114, -170, 4.2, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 2; c.fillStyle = shell(c, q * 66, -176, 18); c.beginPath(); c.moveTo(q * 58, -198); c.quadraticCurveTo(q * 80, -188, q * 80, -174); c.quadraticCurveTo(q * 78, -160, q * 58, -152); c.closePath(); c.fill(); c.stroke(); }
+  c.fillStyle = shell(c, 0, -172, 66); c.beginPath(); c.ellipse(0, -174, 66, 62, 0, 0, TAU); c.fill(); c.stroke();
+  c.save(); c.clip(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(80,85,105,.5)'; c.beginPath(); c.ellipse(0, -214, 46, 15, 0, Math.PI, TAU); c.moveTo(-10, -228); c.lineTo(-13, -238); c.moveTo(10, -228); c.lineTo(13, -238); c.stroke(); c.fillStyle = 'rgba(70,70,110,.13)'; c.beginPath(); c.ellipse(0, -112, 60, 17, 0, 0, TAU); c.fill(); c.restore();
+  c.save(); c.translate(0, -180); c.scale(1.07, 1.1); c.translate(0, 180); visor(c); c.fillStyle = '#c6cbd4'; c.fill(); c.restore(); visor(c); c.fillStyle = '#23262f'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke();
+  c.lineWidth = 2; c.beginPath(); c.moveTo(-27, -141); c.quadraticCurveTo(0, -132, 27, -141); c.stroke();
+  c.fillStyle = '#23262f'; c.beginPath(); c.arc(0, -82, 14.5, 0, TAU); c.fill(); c.beginPath(); c.arc(0, -105, 1.6, 0, TAU); c.fill();
+});
+const FACES = ['open', 'happy', 'open', 'love', 'wink', 'open', 'sad'];
+function beso(c, x, y, t) {
+  c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; const arm = besoArm(), w = Math.sin(t * 1.3) * .09, F = FACES[(t / 3.4 | 0) % FACES.length], wave = F === 'happy' ? Math.sin(t * 7) * .16 - .45 : 0;
+  for (const [q, a] of [[-1, .42 + w], [1, -.08 + w + wave]]) { c.save(); c.translate(q * 31, -107); c.scale(q, 1); c.rotate(a); put(c, arm, 0, 0); c.restore(); }
+  put(c, besoBody(), 0, 0);
+  // LED eyes
+  const shut = t % 3.4 < .14; c.strokeStyle = '#35d3ee'; c.lineWidth = 3; for (const q of [-1, 1]) { c.save(); c.translate(q * 29, -183); c.beginPath();
+    if (shut) { c.moveTo(-9, 0); c.lineTo(9, 0); c.stroke(); }
+    else if (F === 'happy' || F === 'wink' && q > 0) { c.moveTo(q * 8, -8); c.lineTo(q * -7, 0); c.lineTo(q * 8, 7); c.stroke(); }
+    else if (F === 'love') { heart(c, 0, 0, 10); c.fillStyle = '#ff5d86'; c.fill(); }
+    else { c.ellipse(0, 0, 11, 10, 0, 0, TAU); c.stroke(); c.fillStyle = '#b9d6ff'; for (const [a, b, r] of [[1, -3.5, 4], [-4.5, 2.5, 2], [1.5, 5, 1.4]]) { c.beginPath(); c.arc(a, b, r, 0, TAU); c.fill(); } if (F === 'sad') { c.beginPath(); c.moveTo(q * -9, -15); c.lineTo(q * 9, -11); c.stroke(); } else { c.lineWidth = 1.6; c.beginPath(); c.moveTo(q * 7, -10); c.lineTo(q * 9, -14); c.moveTo(q * 10, -7); c.lineTo(q * 13, -10); c.stroke(); } }
+    if (F !== 'sad') { c.fillStyle = 'rgba(255,95,140,.75)'; c.beginPath(); c.ellipse(q * 10, 15, 4, 1.8, 0, 0, TAU); c.fill(); } c.restore(); }
+  const b = 1 + Math.max(0, Math.sin(t * 4)) * .14; c.fillStyle = `hsl(${F === 'love' ? 345 : t * 22 % 360},85%,60%)`; heart(c, 0, -82, 8.5 * b); c.fill(); c.restore();
+}
+const heart = (c, x, y, r) => { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.7, y - r * .1, x - r * .9, y - r * 1.3, x, y - r * .45); c.bezierCurveTo(x + r * .9, y - r * 1.3, x + r * 1.7, y - r * .1, x, y + r); c.closePath(); };
+window.Art = { beso, building, SP, car, put, human, weapon, flower, pavilion, LOOK, KID, FL, shade, rr, INK, FONT, TAU };
 })();
