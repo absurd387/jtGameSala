@@ -1,8 +1,10 @@
 # Outdoor shops and banks
 
-Positions checked on 2026-12-25 against public map listings (Google Maps) and OpenStreetMap. Names are plain text, with no logos. This is an unofficial fan game, not affiliated with any business. Dishes and prices are made up.
+Positions checked on 2026-12-25 against public map listings (Google Maps) and OpenStreetMap. This is an unofficial fan game, not affiliated with any business. Dishes and prices are made up.
 
-Stalls stand on the nearest open ground to the listed spot, so shops are up to about 20 m and banks up to about 30 m from the listed spot.
+Each place has its own small building, set as close to the listed address as there is open ground with a visible front. About half are within 20 m and the furthest is about 50 m away. Trisport, Tigit, Shinhan Bank, NCB, VPBank, Sacombank and the Highlands Coffee at 123-125 Nguyễn Cơ Thạch end up across a road from the real door.
+
+Emblems are original drawings in each brand's colours, not copies of the real logos. They live in `js/stores.js`.
 
 | Place | Listed address |
 | --- | --- |
@@ -12,6 +14,7 @@ Stalls stand on the nearest open ground to the listed spot, so shops are up to a
 | Highlands Coffee | 123-125 Nguyễn Cơ Thạch; Sarimi; 04-06 Saritown, Số 5; Sarica, 6 D9; 8-10 Nguyễn Cơ Thạch |
 | Trung Nguyên Legend | 14 Số 5 |
 | Trung Nguyên E-Coffee | 6 D9 (Sarica) |
+| Thế Giới Chạy Bộ (running shop) | 68 Nguyễn Cơ Thạch, position estimated from the number |
 | La Haye | 24/22 Số 5 |
 | Sacombank | 70 Nguyễn Cơ Thạch |
 | Vietcombank | 72 Nguyễn Cơ Thạch |

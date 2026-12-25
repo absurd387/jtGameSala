@@ -9,8 +9,9 @@ const G = window.G = { mode: 'title', t: 0, clock: .1, cam: { x: 0, y: 0 }, keys
 function makePark() {
   const d = SALA, w = new World(d, { name: 'park' }), R = rng(77), pl = d.places;
   w.computeReach(...pl.start);
-  const base = k => k.split('_')[0], stalls = []; w.spots = {}; for (const k in pl) { const s = C.shops[base(k)], b = C.banks[k]; w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : s || b ? 74 : 24, s || b ? stalls : null); if (s || b) stalls.push(w.spots[k]); }
-  const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r);
+  const base = k => k.split('_')[0], isShop = k => C.shops[base(k)] || C.banks[k], lots = []; w.spots = {}; for (const k in pl) if (!isShop(k)) { const s = w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : 24); lots.push([s[0], s[1], 130]); }
+  const shopLots = []; for (const k of new Set([...C.plots, ...Object.keys(pl)])) if (pl[k] && isShop(k)) { w.spots[k] = w.lot(...pl[k], lots); lots.push(w.spots[k]); shopLots.push(w.spots[k]); }
+  const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r) || shopLots.some(s => Math.abs(s[0] - x) < 125 && y > s[1] - 70 && y < s[1] + 165); // keep trees from covering shop fronts
   const taken = []; const ok = (x, y, r) => { if (x < 60 || y < 60 || x > w.w - 60 || y > w.h - 60 || near(x, y, 90) || Math.hypot(x - d.flower[0], y - d.flower[1]) < 230) return false; for (const t of taken) if ((t[0] - x) ** 2 + (t[1] - y) ** 2 < r * r) return false; return true; };
   const clearOf = (x, y, r, bad) => { for (let a = -r; a <= r; a += 8) for (let b = -r; b <= r; b += 8) if (bad.includes(w.kind(x + a, y + b))) return false; return true; };
   const tree = (x, y, f, v) => { taken.push([x, y]); w.addProp({ k: 'tree', x, y, r: 7, sh: 40, s: SP[f](v), tall: 1, sc: .85 + R() * .35 }); };
@@ -34,8 +35,7 @@ function makePark() {
   // unfinished street: cones
   for (const b of w.blds) if (b.k === 'shell') for (let i = 0; i < 2; i++) { const p = w.nearest(b.x0 + R() * (b.x1 - b.x0), b.y1 + 10, 10); w.addProp({ k: 'cone', x: p[0], y: p[1], r: 6, s: SP.cone() }); }
   w.pois = [];
-  for (const k in pl) if (C.shops[base(k)]) shop(w, base(k), ...w.spots[k]);
-  for (const k in C.banks) { const [x, y] = w.spots[k], b = C.banks[k]; w.addProp({ k: 'cart', x, y, s: Art.cart(b.n, b.c, '🏦') }); w.solid(x, y - 6, 46, 16); w.pois.push({ t: 'bank', id: k, x, y, n: b.n }); w.lights.push([x, y - 40, 210]); }
+  for (const k in pl) if (isShop(k)) store(w, base(k), ...w.spots[k]);
   const b = w.spots.bus; w.addProp({ k: 'bus', x: b[0], y: b[1] - 34, s: SP.bus() }); w.fill([[b[0] - 124, b[1] - 60], [b[0] + 124, b[1] - 60], [b[0] + 124, b[1] - 30], [b[0] - 124, b[1] - 30]], K.BLD); w.lights.push([b[0], b[1], 330]);
   w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
   const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2' }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
@@ -44,7 +44,11 @@ function makePark() {
   w.start = [hm[0] + 10, hm[1] + 34];
   finish(w); return w;
 }
-function shop(w, k, x, y) { const s = C.shops[k]; w.addProp({ k: 'cart', x, y, s: Art.cart(s.n, s.c, s.i) }); w.solid(x, y - 6, 46, 16); w.pois.push({ t: 'shop', id: k, x, y, n: s.n }); w.lights.push([x, y - 40, 210]); }
+function store(w, k, x, y) { // a shop or bank in its own building
+  const b = C.banks[k], s = b ? { ...b, k: 'bank' } : C.shops[k], hw = Stores.W / 2, H = Stores.high(s.k); w.addProp({ k: 'store', x, y, s: Stores.unit(k, s), tall: 1, hw: hw + 6, hh: H + Stores.D - 10 });
+  w.fill([[x - hw, y - Stores.D], [x + hw, y - Stores.D], [x + hw, y - 2], [x - hw, y - 2]], K.BLD); w.pois.push({ t: b ? 'bank' : 'shop', id: k, x, y: y + 12, n: s.n, up: H + Stores.D + 12 }); w.lights.push([x, y - 30, 270]);
+}
+function shop(w, k, x, y) { const s = C.shops[k]; w.addProp({ k: 'cart', x, y, s: Stores.desk(s.n, s.c, s.i) }); w.solid(x, y - 6, 46, 16); w.pois.push({ t: 'shop', id: k, x, y, n: s.n }); w.lights.push([x, y - 40, 210]); }
 function makeMall() {
   const r = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], B = [], add = (k, x, y, w, h, vh, t, c) => B.push({ k, h: vh, p: r(x, y, w, h), t, c });
   const W = 2400, H = 1500;
@@ -229,7 +233,7 @@ function render(dt) {
   for (const z of w.ents) if (z.st === 'aim') { ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.ra || 0); ctx.fillStyle = 'rgba(255,70,70,.28)'; ctx.fillRect(0, -13 * z.d.s, 260, 26 * z.d.s); ctx.restore(); }
   // y-sorted drawing
   const L = [], vis = (x, y, m) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + 190;
-  w.visibleProps(x0 - 100, y0 - 40, x1 + 100, y1 + 200, p => L.push([p.y, () => { if (p.k === 'fount') return fountain(p); const k = p.sc || 1; if (p.tall && h.y < p.y && h.y > p.y - 150 * k && Math.abs(h.x - p.x) < 62 * k) ctx.globalAlpha = .42; Art.put(ctx, p.s, p.x, p.y, k); ctx.globalAlpha = 1; }]));
+  w.visibleProps(x0 - 100, y0 - 40, x1 + 100, y1 + 200, p => L.push([p.y, () => { if (p.k === 'fount') return fountain(p); const k = p.sc || 1; if (p.tall && h.y < p.y && h.y > p.y - (p.hh || 150) * k && Math.abs(h.x - p.x) < (p.hw || 62) * k) ctx.globalAlpha = .42; Art.put(ctx, p.s, p.x, p.y, k); ctx.globalAlpha = 1; }]));
   for (const B of w.blds) if (B.x1 > x0 && B.x0 < x1 && B.y1 > y0 && B.y0 - B.top < y1) for (const s of B.strips) if (s.x + s.w > x0 && s.x < x1) L.push([s.y, () => w.drawStrip(ctx, B, s)]);
   for (const z of w.ents) if (vis(z.x, z.y, 90)) L.push([z.y, () => { shadow(z.x, z.y, 15 * z.d.s); person(ctx, z.x, z.y, { look: z.look, face: z.face, back: z.back, ph: z.ph, mv: z.mv, s: z.d.s, t: G.t, wind: z.wind, fall: z.st === 'dead' ? Math.min(1, z.t * 1.4) : 0 }, z.flash); if (z.d.boss) speaker(z); else if (z.hp < z.max && z.hp > 0) bar(z.x, z.y - 68 * z.d.s, 34, z.hp / z.max); if (z.st === 'wind') { ctx.fillStyle = '#ff5b4d'; ctx.font = `900 20px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.fillText('!', z.x, z.y - 70 * z.d.s); } }]);
   for (const k of G.kids) if (k.sc === G.sc && k.st !== 'safe' && vis(k.x, k.y, 60)) L.push([k.y, () => { shadow(k.x, k.y, 11); Art.human(ctx, k.x, k.y, { look: Art.KID[k.i], face: k.face, ph: k.ph, mv: k.mv, s: .74, t: k.t, cower: k.st === 'lost' }); if (k.st === 'lost') bubble(k.x, k.y - 58 + Math.sin(G.t * 4) * 2, 'Help!'); }]);
@@ -242,7 +246,7 @@ function render(dt) {
   for (const p of G.parts) if (!p.ghost) { ctx.globalAlpha = Math.min(1, p.l * 4); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
   night(x0, y0, S);
   for (const n of G.nums) { ctx.globalAlpha = Math.min(1, n.l * 3); ctx.font = `900 ${17 * n.s * G.ts}px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = Art.INK; ctx.lineJoin = 'round'; ctx.strokeText(n.t, n.x, n.y); ctx.fillStyle = n.c; ctx.fillText(n.t, n.x, n.y); } ctx.globalAlpha = 1;
-  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, n.y - (n.t === 'shop' || n.t === 'bank' ? 122 : 100), touch ? n.n : `Space: ${n.n}`, '#fff'); }
+  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, n.y - (n.up || (n.t === 'shop' ? 122 : 100)), touch ? n.n : `Space: ${n.n}`, '#fff'); }
   if (G.mode === 'play') arrows(x0, y0, x1, y1);
 }
 function drawHero(h) {

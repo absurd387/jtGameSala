@@ -87,6 +87,7 @@ out.places = {
   banhmi: at(10.7699465, 106.7251985), starbucks: at(10.7722284, 106.72251), cosmic: at(10.7723124, 106.722813), quanan: at(10.7728199, 106.7252577),
   trisport: at(10.7707659, 106.7245525), grocery: at(10.7703284, 106.7248339), tigit: at(10.772631, 106.7238093), cubes: at(10.7711619, 106.7244717),
   familymart: at(10.771452, 106.72435), familymart_2: at(10.7735365, 106.7269623), familymart_3: at(10.7700542, 106.7251357),
+  runhub: [5190, 5740], // 68 Nguyễn Cơ Thạch, estimated from the street number
   pharmacity: at(10.771345, 106.72442), seven: at(10.7717691, 106.7241878),
   highlands: at(10.7704276, 106.7239511), highlands_2: at(10.7716799, 106.7238025), highlands_3: at(10.7716966, 106.7257395), highlands_4: at(10.7694751, 106.7257944), highlands_5: at(10.7673269, 106.7261513),
   trungnguyen: at(10.7722324, 106.7255578), ecoffee: at(10.7679771, 106.7265612), lahaye: at(10.7728775, 106.7255554),
