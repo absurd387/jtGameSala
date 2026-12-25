@@ -22,4 +22,4 @@ Stalls stand on the nearest open ground to the listed spot, so shops are up to a
 | NCB | 40 Nguyễn Cơ Thạch |
 | Bánh Mì Sài Gòn, Starbucks, Cosmic Cafe, Quán ăn, Trisport, Happy Green, Tigit, Cubes Asia | OpenStreetMap |
 
-Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed. The game puts it at the south end of the south building, by the same pattern.
+Sarica towers: listings place A1 and A2 in the north building and B1 in the south one. B2 is not listed; its place at the south end of the south building was confirmed by hand.
