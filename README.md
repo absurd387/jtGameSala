@@ -29,6 +29,7 @@ Progress is saved in the browser on that device.
 - `js/game.js`: rules, scenes (park and mall), combat, rendering
 - `js/world.js`: collision, ground painting, pathfinding
 - `js/art.js`: all characters, buildings and props, drawn in code
+- `manifest.webmanifest`, `icon-*.png`: home-screen app on phones. Icons come from `node tools/build-icon.mjs`
 - `js/stores.js`: shop and bank buildings, with their signs and emblems
 - `js/ui.js`, `js/audio.js`: menus, HUD, touch controls, sound
 - `js/map-data.js`: generated, do not edit. Rebuild with `node tools/build-map.mjs`

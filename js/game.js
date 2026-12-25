@@ -234,7 +234,7 @@ const warm = col => { const g = canvas(128, 128), c = g.getContext('2d'); c.draw
 const fc = canvas(260, 260), fx2 = fc.getContext('2d');
 function person(c, x, y, o, flash) { if (!(flash > 0)) return Art.human(c, x, y, o); fx2.setTransform(1, 0, 0, 1, 0, 0); fx2.globalCompositeOperation = 'source-over'; fx2.clearRect(0, 0, 260, 260); Art.human(fx2, 130, 190, o); fx2.globalCompositeOperation = 'source-atop'; fx2.fillStyle = 'rgba(255,255,255,.55)'; fx2.fillRect(0, 0, 260, 260); c.drawImage(fc, x - 130, y - 190); }
 const shadow = (x, y, r) => { ctx.fillStyle = 'rgba(24,20,45,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 1, r, r * .42, 0, 0, TAU); ctx.fill(); };
-function resize() { G.dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * G.dpr; cv.height = innerHeight * G.dpr; const Z = touch ? Math.max(innerHeight / 560, innerWidth / 1250) : Math.max(innerHeight / 720, innerWidth / 1500); G.zoom = clamp(Z, .5, 3); G.ts = Math.max(1, .92 / G.zoom); G.vw = innerWidth / G.zoom; G.vh = innerHeight / G.zoom; }
+function resize() { G.size = innerWidth + 'x' + innerHeight; G.dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * G.dpr; cv.height = innerHeight * G.dpr; const Z = touch ? Math.max(innerHeight / 560, innerWidth / 1250) : Math.max(innerHeight / 720, innerWidth / 1500); G.zoom = clamp(Z, .5, 3); G.ts = Math.max(1, .92 / G.zoom); G.vw = innerWidth / G.zoom; G.vh = innerHeight / G.zoom; }
 function render(dt) {
   const h = G.hero, w = G.w, cam = G.cam, S = G.zoom * G.dpr; const lx = h.x + (h.mx || 0) * 40, ly = h.y - 20 + (h.my || 0) * 30; cam.x += (lx - cam.x) * Math.min(1, dt * 6); cam.y += (ly - cam.y) * Math.min(1, dt * 6);
   if (w.w > G.vw) cam.x = clamp(cam.x, G.vw / 2, w.w - G.vw / 2); else cam.x = w.w / 2; if (w.h > G.vh) cam.y = clamp(cam.y, G.vh / 2, w.h - G.vh / 2); else cam.y = w.h / 2;
@@ -262,7 +262,7 @@ function render(dt) {
   for (const p of G.parts) if (!p.ghost) { ctx.globalAlpha = Math.min(1, p.l * 4); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
   night(x0, y0, S);
   for (const n of G.nums) { ctx.globalAlpha = Math.min(1, n.l * 3); ctx.font = `900 ${17 * n.s * G.ts}px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = Art.INK; ctx.lineJoin = 'round'; ctx.strokeText(n.t, n.x, n.y); ctx.fillStyle = n.c; ctx.fillText(n.t, n.x, n.y); } ctx.globalAlpha = 1;
-  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, n.y - (n.up || (n.t === 'shop' ? 122 : 100)), touch ? n.n : `Space: ${n.n}`, '#fff'); }
+  if (G.near && G.mode === 'play') { const n = G.near; if (G.verb() !== 'Hit') label(n.x, Math.max(y0 + 28 * G.ts, n.y - (n.up || (n.t === 'shop' ? 122 : 100))), touch ? n.n : `Space: ${n.n}`, '#fff'); }
   if (G.mode === 'play') arrows(x0, y0, x1, y1);
 }
 function drawHero(h) {
@@ -292,7 +292,11 @@ G.targets = () => { const T = [], f = G.kids.some(k => k.st === 'follow'), P = G
 function arrows(x0, y0, x1, y1) { const m = 54, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; for (const t of G.targets()) { if (t.x > x0 + 20 && t.x < x1 - 20 && t.y > y0 + 20 && t.y < y1 - 20) continue; const a = Math.atan2(t.y - cy, t.x - cx), k = Math.min(Math.abs((G.vw / 2 - m) / Math.cos(a)), Math.abs((G.vh / 2 - m) / Math.sin(a))), x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k; ctx.save(); ctx.translate(x, y); ctx.scale(G.ts, G.ts); ctx.rotate(a); ctx.fillStyle = t.c; ctx.strokeStyle = Art.INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(-9, -13); ctx.lineTo(-3, 0); ctx.lineTo(-9, 13); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); ctx.font = `800 ${12.5 * G.ts}px ${Art.FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = Art.INK; const s = Math.round(Math.hypot(t.x - G.hero.x, t.y - G.hero.y) / 10) + ' m'; ctx.strokeText(s, x - Math.cos(a) * 30 * G.ts, y - Math.sin(a) * 26 * G.ts + 4); ctx.fillStyle = '#fff'; ctx.fillText(s, x - Math.cos(a) * 30 * G.ts, y - Math.sin(a) * 26 * G.ts + 4); } }
 
 // ---------- loop & input
-let last = 0; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000 || 0); last = now; if (G.mode === 'play') update(dt); else G.t += dt; if (G.mode === 'dead') fx(dt); if (G.mode === 'title') { const f = G.scenes.park.flower; G.hero.x = f.x + Math.sin(G.t * .07) * 420; G.hero.y = f.y + 280 + Math.cos(G.t * .05) * 90; } render(dt); UI.tick(dt); }
+// Everything stops, sound included, while a phone is upright or the page is out of sight.
+const upright = matchMedia('(pointer:coarse) and (orientation:portrait)'); G.halt = false;
+function halt() { const on = upright.matches || document.hidden; if (on === G.halt) return; G.halt = on; if (on) { G.keys = {}; G.held = 0; G.stick = null; G.menu(); } Snd.hold(on); }
+upright.addEventListener('change', halt); document.addEventListener('visibilitychange', halt);
+let last = 0; function frame(now) { requestAnimationFrame(frame); if (G.size !== innerWidth + 'x' + innerHeight) resize(); halt(); if (G.halt) { last = now; return; } const dt = Math.min(.033, (now - last) / 1000 || 0); last = now; if (G.mode === 'play') update(dt); else G.t += dt; if (G.mode === 'dead') fx(dt); if (G.mode === 'title') { const f = G.scenes.park.flower; G.hero.x = f.x + Math.sin(G.t * .07) * 420; G.hero.y = f.y + 280 + Math.cos(G.t * .05) * 90; } render(dt); UI.tick(dt); }
 G.sim = n => { for (let i = 0; i < n && G.mode === 'play'; i++) update(1 / 60); };
 G.step = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) if (G.mode === 'play') update(dt); render(dt); UI.tick(dt); };
 addEventListener('resize', resize);

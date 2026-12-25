@@ -55,3 +55,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px}dt{fo
 #goal{display:block;font-size:13px;padding:1px 8px 5px;text-align:left}
 @media (max-height:480px){#goal{font-size:11.5px;padding:0 8px 4px}.key{font-size:12px;gap:2px 11px}}
 .shoph h2{display:flex;align-items:center;gap:10px}.shoph img{width:40px;height:40px;flex:none}
+
+#rotate b{display:block;font-size:30px;font-weight:900;margin-bottom:4px}
+.card ol{margin:0 0 12px;padding-left:22px}.card li{margin-bottom:5px}
+/* phone browsers with their bars showing leave very little height */
+@media (max-height:330px){#stats{left:calc(10px + var(--sl));top:calc(7px + var(--st));grid-template-columns:auto 120px;gap:3px 7px}.lv{width:32px;height:32px;font-size:15px;border-width:2px}.bar{height:7px;margin-bottom:2px;border-width:1px}.bar.hp{height:15px}.bar b{font-size:10.5px;line-height:13px}.bar.xp{height:5px}.row span{font-size:12px;padding:0 8px}
+#mini{right:calc(8px + var(--sr));top:calc(7px + var(--st));border-width:2px}#mm{width:92px;height:62px}#where{max-width:92px;font-size:11px;padding:2px 6px 0}#goal{font-size:10.5px;padding:0 6px 3px}#menub{right:calc(110px + var(--sr));top:calc(7px + var(--st));height:36px;padding:0 12px 0 10px;font-size:14px;border-width:2px}
+.tb.a{width:84px;height:84px;right:calc(20px + var(--sr));bottom:calc(14px + var(--sb));font-size:17px}.tb.d{width:60px;height:60px;right:calc(116px + var(--sr));bottom:calc(12px + var(--sb));font-size:13px}.left .tb.a{left:calc(20px + var(--sl))}.left .tb.d{left:calc(116px + var(--sl))}
+#nub{width:92px;height:92px;margin:-46px;left:calc(76px + var(--sl));top:calc(100% - 66px - var(--sb))}#nub:after{width:40px;height:40px;margin:-20px}.left #nub{left:calc(100% - 76px - var(--sr))}
+#toast{font-size:13px;padding:6px 14px}.title{margin-bottom:8px}.title h1{font-size:42px}.title p{font-size:13.5px;margin-top:5px}.title .acts{margin-top:6px}.title small{margin-top:5px;font-size:10px}}
+@media (max-height:330px){.card{width:min(620px,94vw);max-height:97vh;padding:9px 16px;font-size:14px;line-height:1.3}.card h2{font-size:19px;margin-bottom:3px}.card p{margin-bottom:6px;max-width:none}.card ol{margin-bottom:6px}.card li{margin-bottom:2px}.card .acts{gap:7px;margin-top:6px}.card .go{padding:6px 12px;font-size:14px;border-width:2px}.set{margin-top:6px;gap:5px 10px}.seg button{min-height:34px;font-size:13px}#ui{padding:4px}}
