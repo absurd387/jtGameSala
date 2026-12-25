@@ -13,6 +13,7 @@ const PAL = {
   terrace: { w: '#e3d9c6', r: '#cbb998', g: '#5d8794' }, shell: { w: '#a39b90', r: '#8d867c', g: '#4a4550' }, wall: { w: '#cfc5b8', r: '#efe9de', g: '#8aa' }, shelf: { w: '#b98a55', r: '#d9b27c', g: '#fff' }, counter: { w: '#7a5244', r: '#e6d3b3', g: '#fff' }, front: { w: '#f3eee4', r: '#fbf8f1', g: '#9cc9d8' },
 };
 function building(c, B, R) {
+  if (B.k === 'store') return Stores.paint(c, B);
   const p = B.p, n = p.length, h = B.h, P = PAL[B.k] || PAL.shop, seg = [];
   for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; if (b[0] < a[0] - .5) seg.push([b, a]); }
   seg.sort((s, t) => (s[0][1] + s[1][1]) - (t[0][1] + t[1][1]));

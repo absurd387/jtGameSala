@@ -2,7 +2,7 @@
 
 Positions checked on 2026-12-25 against public map listings (Google Maps) and OpenStreetMap. This is an unofficial fan game, not affiliated with any business. Dishes and prices are made up.
 
-Each place has its own small building, set as close to the listed address as there is open ground with a visible front. About half are within 20 m and the furthest is about 50 m away. Trisport, Tigit, Shinhan Bank, NCB, VPBank, Sacombank and the Highlands Coffee at 123-125 Nguyễn Cơ Thạch end up across a road from the real door.
+Each place has its own small building, turned to line up with the nearest real building and set as close to the listed address as there is open ground with a visible front. About half are within 20 m and the furthest is about 50 m away. Quán ăn, Trisport, Pharmacity, Shinhan Bank, NCB, VPBank, Sacombank and the Highlands Coffee at 123-125 Nguyễn Cơ Thạch end up across a road from the real door.
 
 Emblems are original drawings in each brand's colours, not copies of the real logos. They live in `js/stores.js`.
 

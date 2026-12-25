@@ -64,14 +64,24 @@ class World {
     for (let r = 0; r < 1400; r += 10) for (let a = 0, n = Math.max(1, r / 5 | 0); a < n; a++) { const t = a / n * 6.283 + 1.57, px = x + Math.cos(t) * r, py = y + Math.sin(t) * r; if (this.reachable(px, py) && this.free(px, py, clear)) return [px, py]; }
     return [x, y];
   }
-  // A plot for a shop building: may push back into a wall, but its front must be open, off the road and in view.
+  // Which way the street front runs beside a point: the camera-facing edge direction of the nearest building.
+  slant(x, y) {
+    let bd = 1e9, a = -.47; for (const B of this.blds) { if (B.k === 'store' || x < B.x0 - 500 || x > B.x1 + 500 || y < B.y0 - 500 || y > B.y1 + 500) continue; let d = 1e9, L = 0, t = 0; const p = B.p, n = p.length;
+      for (let i = 0; i < n; i++) { const u = p[i], v = p[(i + 1) % n], dx = v[0] - u[0], dy = v[1] - u[1], l = Math.hypot(dx, dy), k = Math.max(0, Math.min(1, ((x - u[0]) * dx + (y - u[1]) * dy) / (l * l || 1))); d = Math.min(d, Math.hypot(x - u[0] - dx * k, y - u[1] - dy * k)); if (Math.abs(dy) < Math.abs(dx) * .72 && l > L) { L = l; t = Math.atan(dy / dx); } }
+      if (inPoly(x, y, p)) d = 0; if (L && d < bd) { bd = d; a = t; } }
+    return a;
+  }
+  // A plot for a shop building turned by angle a. It may push back into a wall, but its front must be open, off the road and in view.
   lot(x, y, taken) {
-    const hw = 92, X = [-hw, -46, 0, 46, hw], cover = (px, py) => this.blds.some(B => B.x1 > px - hw - 6 && B.x0 < px + hw + 6 && B.y1 > py && B.y0 - B.top < py && B.strips.some(s => s.y > py && s.y0 < py - 3 && s.x + s.w > px - hw - 3 && s.x < px + hw + 3)),
-      road = (px, py) => { const n = Math.hypot(px - x, py - y) / 16 | 0; for (let i = 1; i < n; i++) if (this.kind(x + (px - x) * i / n, y + (py - y) * i / n) === K.ROAD) return true; return false; };
-    const ok = (px, py) => this.reachable(px, py + 24) && !taken.some(q => Math.abs(q[0] - px) < 205 && Math.abs(q[1] - py) < (q[2] || 200)) && X.every(d => !this.blocked(px + d, py + 8) && !this.blocked(px + d, py + 24) && this.kind(px + d, py + 4) !== K.ROAD && [-8, -30, -54].every(e => { const k = this.kind(px + d, py + e); return k === K.GRASS || k === K.BLD; })) && !cover(px, py);
-    let best = null, cost = 1400; // crossing a road counts as an extra 20 m
-    for (let r = 0; r < cost; r += 8) for (let a = 0, n = Math.max(1, r / 6 | 0); a < n; a++) { const t = a / n * 6.283 + 1.57, px = Math.round(x + Math.cos(t) * r), py = Math.round(y + Math.sin(t) * r); if (!ok(px, py)) continue; const c = r + (road(px, py) ? 200 : 0); if (c < cost) { cost = c; best = [px, py]; } }
-    return best || [x, y];
+    const a = this.slant(x, y), { ux, uy, bx, by } = Stores.axes(a), hw = Stores.HW, D = Stores.D, U = [-hw, -hw / 2, 0, hw / 2, hw], E = a <= 0 ? -hw : hw;
+    const road = (px, py) => { const n = Math.hypot(px - x, py - y) / 16 | 0; for (let i = 1; i < n; i++) if (this.kind(x + (px - x) * i / n, y + (py - y) * i / n) === K.ROAD) return true; return false; };
+    const edge = [...Array(12)].map((_, i) => [ux * (-hw + hw * 2 * i / 11), uy * (-hw + hw * 2 * i / 11)]).concat([.33, .66, 1].map(k => [ux * E + bx * D * k, uy * E + by * D * k]));
+    const cover = (px, py) => this.blds.some(B => B.x1 > px - 130 && B.x0 < px + 130 && B.y1 > py - 130 && B.y0 - B.top < py + 90 && edge.some(([ex, ey]) => { const X = px + ex, Y = py + ey, s = B.strips[(X - B.x0) / ST | 0]; return X >= B.x0 && s && s.y > Y + 1 && s.y0 < Y - 4; }));
+    const ok = (px, py) => this.reachable(px - bx * 28, py - by * 28) && !taken.some(q => Math.abs(q[0] - px) < 185 && Math.abs(q[1] - py) < (q[2] || 215))
+      && U.every(u => { const X = px + ux * u, Y = py + uy * u; return [10, 28].every(o => !this.blocked(X - bx * o, Y - by * o)) && [-3, 10, 40, 70].every(b => { const k = this.kind(X + bx * b, Y + by * b); return k === K.GRASS || k === K.BLD && b > 0; }); }) && !cover(px, py);
+    let best = null, cost = 1400; // crossing a road counts as an extra 20 m, standing clear of any wall as 6 m
+    for (let r = 0; r < cost; r += 8) for (let i = 0, n = Math.max(1, r / 6 | 0); i < n; i++) { const t = i / n * 6.283 + 1.57, px = Math.round(x + Math.cos(t) * r), py = Math.round(y + Math.sin(t) * r); if (!ok(px, py)) continue; const c = r + (road(px, py) ? 200 : 0) + (this.kind(px + bx * (D + 8), py + by * (D + 8)) === K.BLD ? 0 : 60); if (c < cost) { cost = c; best = [px, py]; } }
+    best = best || [x, y]; best.a = a; return best;
   }
   move(e, dx, dy, r = 9) {
     const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 6) || 1; dx /= n; dy /= n;

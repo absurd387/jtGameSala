@@ -11,10 +11,12 @@ function makePark() {
   w.computeReach(...pl.start);
   const base = k => k.split('_')[0], isShop = k => C.shops[base(k)] || C.banks[k], lots = []; w.spots = {}; for (const k in pl) if (!isShop(k)) { const s = w.spots[k] = w.nearest(...pl[k], k === 'bus' ? 60 : 24); lots.push([s[0], s[1], 130]); }
   const shopLots = []; for (const k of new Set([...C.plots, ...Object.keys(pl)])) if (pl[k] && isShop(k)) { w.spots[k] = w.lot(...pl[k], lots); lots.push(w.spots[k]); shopLots.push(w.spots[k]); }
-  const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r) || shopLots.some(s => Math.abs(s[0] - x) < 125 && y > s[1] - 70 && y < s[1] + 165); // keep trees from covering shop fronts
+  const near = (x, y, r) => Object.values(w.spots).some(s => Math.hypot(s[0] - x, s[1] - y) < r) || shopLots.some(s => Math.abs(s[0] - x) < 155 && y > s[1] - 120 && y < s[1] + 190); // keep trees from covering shop fronts
   const taken = []; const ok = (x, y, r) => { if (x < 60 || y < 60 || x > w.w - 60 || y > w.h - 60 || near(x, y, 90) || Math.hypot(x - d.flower[0], y - d.flower[1]) < 230) return false; for (const t of taken) if ((t[0] - x) ** 2 + (t[1] - y) ** 2 < r * r) return false; return true; };
   const clearOf = (x, y, r, bad) => { for (let a = -r; a <= r; a += 8) for (let b = -r; b <= r; b += 8) if (bad.includes(w.kind(x + a, y + b))) return false; return true; };
-  const tree = (x, y, f, v) => { taken.push([x, y]); w.addProp({ k: 'tree', x, y, r: 7, sh: 40, s: SP[f](v), tall: 1, sc: .85 + R() * .35 }); };
+  const over = (B, X, y) => X >= B.x0 && X < B.x1 && B.strips.some(s => X >= s.x && X < s.x + s.w && s.y > y && s.y0 < y - 30);
+  const cut = (x, y) => w.blds.some(B => B.x1 > x - 60 && B.x0 < x + 60 && B.y1 > y && B.y0 - B.top < y && !over(B, x, y) && [-50, -25, 25, 50].some(o => over(B, x + o, y))); // a wall would slice the crown
+  const tree = (x, y, f, v) => { taken.push([x, y]); const sc = .85 + R() * .35; if (!cut(x, y)) w.addProp({ k: 'tree', x, y, r: 7, sh: 40, s: SP[f](v), tall: 1, sc }); };
   for (const f of d.funnels) { const p = w.nearest(f[0], f[1], 16); taken.push(p); w.addProp({ k: 'tree', x: p[0], y: p[1], r: 9, sh: 46, s: SP.funnel(0), tall: 1, sc: .9 + R() * .35 }); w.lights.push([p[0], p[1] - 60, 150]); }
   // street trees, lamps, parked bikes and abandoned cars along the roads
   for (const r of d.roads) { if (r.br) continue; let acc = R() * 100; for (let i = 0; i + 1 < r.p.length; i++) { const [ax, ay] = r.p[i], [bx, by] = r.p[i + 1], L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L; for (; acc < L; acc += 74) for (const s of [-1, 1]) {
@@ -35,7 +37,7 @@ function makePark() {
   // unfinished street: cones
   for (const b of w.blds) if (b.k === 'shell') for (let i = 0; i < 2; i++) { const p = w.nearest(b.x0 + R() * (b.x1 - b.x0), b.y1 + 10, 10); w.addProp({ k: 'cone', x: p[0], y: p[1], r: 6, s: SP.cone() }); }
   w.pois = [];
-  for (const k in pl) if (isShop(k)) store(w, base(k), ...w.spots[k]);
+  for (const k in pl) if (isShop(k)) store(w, base(k), ...w.spots[k], w.spots[k].a);
   const b = w.spots.bus; w.addProp({ k: 'bus', x: b[0], y: b[1] - 34, s: SP.bus() }); w.fill([[b[0] - 124, b[1] - 60], [b[0] + 124, b[1] - 60], [b[0] + 124, b[1] - 30], [b[0] - 124, b[1] - 30]], K.BLD); w.lights.push([b[0], b[1], 330]);
   w.bus = { x: b[0], y: b[1] + 22 }; const m = w.spots.mall; w.pois.push({ t: 'door', x: m[0], y: m[1], n: 'Enter Thiso Mall', to: 'mall' }); w.lights.push([m[0], m[1], 260]);
   const hm = w.spots.home; w.home = { x: hm[0], y: hm[1] }; w.pois.push({ t: 'home', x: hm[0], y: hm[1], n: 'Rest at Sarica B2' }); w.lights.push([hm[0], hm[1] - 30, 300]); w.safe = [w.bus, w.home];
@@ -44,9 +46,10 @@ function makePark() {
   w.start = [hm[0] + 10, hm[1] + 34];
   finish(w); return w;
 }
-function store(w, k, x, y) { // a shop or bank in its own building
-  const b = C.banks[k], s = b ? { ...b, k: 'bank' } : C.shops[k], hw = Stores.W / 2, H = Stores.high(s.k); w.addProp({ k: 'store', x, y, s: Stores.unit(k, s), tall: 1, hw: hw + 6, hh: H + Stores.D - 10 });
-  w.fill([[x - hw, y - Stores.D], [x + hw, y - Stores.D], [x + hw, y - 2], [x - hw, y - 2]], K.BLD); w.pois.push({ t: b ? 'bank' : 'shop', id: k, x, y: y + 12, n: s.n, up: H + Stores.D + 12 }); w.lights.push([x, y - 30, 270]);
+function store(w, k, x, y, a) { // a shop or bank in its own building
+  const b = C.banks[k], s = b ? { ...b, k: 'bank' } : C.shops[k], h = Stores.high(s.k), { q, p } = Stores.plan(x, y, a); w.blds.push(w.addBuilding({ k: 'store', id: k, S: s, h, s: '', p, x, y, a }));
+  for (const [u, o, sp] of Stores.out(s)) { const t = q(u * .9, -o); w.addProp({ k: 'item', x: t[0], y: t[1], s: sp }); }
+  const d = q(0, -14); w.pois.push({ t: b ? 'bank' : 'shop', id: k, x: d[0], y: d[1], n: s.n, up: h + 54 + Math.abs(Math.sin(a)) * Stores.HW }); w.lights.push([x, y - 26, 270]);
 }
 function shop(w, k, x, y) { const s = C.shops[k]; w.addProp({ k: 'cart', x, y, s: Stores.desk(s.n, s.c, s.i) }); w.solid(x, y - 6, 46, 16); w.pois.push({ t: 'shop', id: k, x, y, n: s.n }); w.lights.push([x, y - 40, 210]); }
 function makeMall() {

@@ -20,7 +20,7 @@ window.CONTENT = {
     coconut: { n: 'Dừa tươi', i: '🥥', d: '+30 health, +60 energy', p: 10, hp: 30, en: 60 },
   },
   // Order in which shop buildings claim a plot. Chosen by trial so each lands as near its real address as possible.
-  plots: 'banhmi starbucks trungnguyen acb cubes familymart shinhan familymart_2 ncb quanan familymart_3 runhub cosmic pharmacity trisport ecoffee highlands_2 highlands_3 highlands_4 grocery seven lahaye tigit highlands sacombank vietcombank highlands_5 vietinbank vpbank'.split(' '),
+  plots: 'starbucks trungnguyen acb highlands_2 familymart cubes vpbank familymart_2 trisport ecoffee shinhan ncb runhub sacombank highlands_3 familymart_3 grocery seven cosmic lahaye highlands_4 highlands quanan tigit vietcombank pharmacity banhmi highlands_5 vietinbank'.split(' '),
   // Coins in a bank stay yours when you fall. All branches share one account.
   banks: {
     sacombank: { n: 'Sacombank', c: '#2c6db5' }, vietcombank: { n: 'Vietcombank', c: '#0c7a43' }, vietinbank: { n: 'VietinBank', c: '#2c5a9c' },

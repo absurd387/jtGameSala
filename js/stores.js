@@ -2,8 +2,8 @@
 // Emblems are original drawings in each brand's colours, not copies of the real logos.
 (() => {
 const { RS, canvas, rng } = WU, { rr, INK, FONT, TAU, shade } = Art;
-const W = 184, D = 56; // front width and depth on the ground
-const HT = { bank: 116, resto: 100, coffee: 96 }, high = k => HT[k] || 92;
+const W = 184, SC = .9, HW = W * SC / 2, D = 74, IN = 17; // art width, scale, half width and depth on the ground, depth of the porch
+const HT = { bank: 106, resto: 98, coffee: 96 }, high = k => (HT[k] || 92) * SC;
 const box = (c, x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 const poly = (c, f, ...p) => { c.fillStyle = f; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); c.fill(); };
@@ -54,15 +54,14 @@ const FRONT = {
     box(c, -W / 2, -h, W, h, s.wall || '#6b4a34'); for (let x = -W / 2; x < W / 2; x += 9) box(c, x, -h, 1.2, h, 'rgba(0,0,0,.13)');
     glass(c, -84, -62, 66, 58, '#ffd890'); box(c, -84, -24, 66, 20, '#8a5b3a'); box(c, -84, -27, 66, 4, '#e8d2ad'); for (const x of [-72, -60]) box(c, x, -36, 8, 9, '#50545c'); box(c, -46, -40, 14, 13, '#9da5ab'); disc(c, -39, -44, 2, '#fff'); box(c, -80, -58, 24, 14, '#2d2a2e'); for (let i = 0; i < 3; i++) box(c, -77, -55 + i * 4, 17 - i * 4, 1.4, '#fff'); for (const x of [-50, -34]) { box(c, x, -62, 1, 8, INK); disc(c, x + .5, -52, 3.4, '#fff3c0'); } shine(c, -84, -62, 66, 58);
     door(c, 0, 56, '#ffe0a0'); glass(c, 18, -62, 66, 58, '#ffd890'); for (const x of [36, 66]) { disc(c, x, -26, 5, '#c98a62'); box(c, x - 6, -21, 12, 14, x < 50 ? '#4f7f9c' : '#c8606a'); } box(c, 26, -12, 50, 4, '#8a5b3a'); shine(c, 18, -62, 66, 58);
-    umbrella(c, -62, s.c); table(c, -62, s.c); umbrella(c, 62, s.c); table(c, 62, s.c); plant(c, -24, 1); plant(c, 24, 1);
   },
   bank(c, h, s) {
     box(c, -W / 2, -h, W, h, '#e9e6df'); for (let y = -h + 34; y < 0; y += 13) box(c, -W / 2, y, W, 1, 'rgba(90,80,80,.16)');
     glass(c, -62, -76, 80, 70, '#dcecef'); box(c, -56, -24, 40, 18, '#b99a72'); box(c, -56, -27, 40, 4, '#f7f2e8'); for (const x of [-46, -28]) { disc(c, x, -36, 4.4, '#d9a27a'); box(c, x - 5, -32, 10, 6, s.c); } box(c, -58, -72, 72, 5, s.c); door(c, -2, 60, '#c9e3e8', 34); shine(c, -62, -76, 80, 70);
     // cash machines
     box(c, 28, -78, 50, 78, s.c); box(c, 28, -78, 50, 13, '#fff'); text(c, 'ATM', 53, -71, 11, s.c); for (const x of [32, 55]) { box(c, x, -60, 19, 46, '#d5d9dc'); box(c, x + 3, -55, 13, 11, '#1f3f5c'); box(c, x + 5, -53, 9, 5, '#7fe0ff'); box(c, x + 4, -40, 11, 7, '#7d858c'); box(c, x + 3, -29, 13, 3, INK); }
-    for (const x of [-82, -66, 22, 82]) { box(c, x - 5, -h + 32, 10, h - 32, '#fbf9f4'); box(c, x + 2, -h + 32, 3, h - 32, 'rgba(90,80,80,.2)'); box(c, x - 7, -6, 14, 6, '#cfc8bb'); box(c, x - 7, -h + 30, 14, 5, '#cfc8bb'); }
-    box(c, -24, -3, 44, 5, '#c9c1b2'); plant(c, -44, 2);
+    for (const x of [-82, 22]) box(c, x - 4, -h + 30, 8, h - 30, '#fbf9f4');
+   
   },
   mart(c, h, s, R) {
     box(c, -W / 2, -h, W, h, '#f4f6f5'); for (const [x, w] of [[-86, 66], [20, 66]]) { box(c, x, -60, w, 56, '#fbffff'); shelves(c, x, -58, w, 42, R, ['#e2574c', '#f2b134', '#4fb0a5', '#5b7fd1', '#e88cb0', '#8bc34a', '#fff3d6']); box(c, x, -16, w, 12, '#dfe7e8'); shine(c, x, -60, w, 56); }
@@ -72,12 +71,11 @@ const FRONT = {
   pharma(c, h, s, R) {
     box(c, -W / 2, -h, W, h, '#f7fbfd'); for (const x of [-86, 20]) { box(c, x, -60, 66, 56, '#fff'); shelves(c, x, -58, 66, 36, R, ['#fff3d6', '#8fd0e6', '#5bb58a', '#e6eef2', '#f08f7a', '#5b8fd1'], 3); box(c, x, -22, 66, 18, '#e4eef4'); shine(c, x, -60, 66, 56); }
     disc(c, 53, -33, 5, '#d9a27a'); box(c, 46, -28, 14, 12, '#fff'); box(c, 51, -26, 4, 1.5, '#d8303a'); door(c, 0, 58, '#e3f5fb', 34);
-    box(c, -78, -20, 14, 14, '#37b06a'); box(c, -73, -18, 4, 10, '#fff'); box(c, -76, -15, 10, 4, '#fff'); plant(c, 26, 2); plant(c, -26, 2);
+    box(c, -78, -20, 14, 14, '#37b06a'); box(c, -73, -18, 4, 10, '#fff'); box(c, -76, -15, 10, 4, '#fff');
   },
   resto(c, h, s) {
     box(c, -W / 2, -h, W, h, '#2c3b47'); for (const x of [-64, 64]) { c.fillStyle = '#ffcf86'; c.beginPath(); c.moveTo(x - 23, -5); c.lineTo(x - 23, -42); c.arc(x, -42, 23, Math.PI, 0); c.lineTo(x + 23, -5); c.closePath(); c.fill(); c.strokeStyle = '#d9b36a'; c.lineWidth = 2.4; c.stroke(); line(c, '#d9b36a', 1.6, [x, -65], [x, -5]); line(c, '#d9b36a', 1.6, [x - 23, -42], [x + 23, -42]); box(c, x - 15, -18, 30, 5, '#fff'); box(c, x - 1, -26, 2, 8, '#fff'); disc(c, x, -28, 2.4, '#ff9d3b'); }
     door(c, 0, 62, '#8a5b3a', 34); poly(c, '#8c2f39', [-26, -64], [26, -64], [32, -54], [-32, -54]); for (const x of [-31, 31]) { box(c, x - 2, -52, 4, 8, '#d9b36a'); disc(c, x, -42, 4, '#ffe7a8'); }
-    table(c, -62, '#8c2f39'); table(c, 62, '#8c2f39'); plant(c, -30, 2); plant(c, 30, 2);
   },
   eatery(c, h, s) {
     box(c, -W / 2, -h, W, h, '#e8c98a'); box(c, -86, -60, 172, 56, '#5a3b2c'); for (const x of [-60, 0, 60]) { box(c, x, -60, 1, 9, INK); disc(c, x, -48, 4, '#fff0b5'); }
@@ -91,16 +89,15 @@ const FRONT = {
   },
   bikes(c, h, s) {
     box(c, -W / 2, -h, W, h, '#e6ebef'); glass(c, -86, -62, 74, 58, '#f6fbff'); glass(c, 22, -62, 64, 58, '#f6fbff'); bikeAt(c, -50, -34, .72, '#e2574c'); box(c, -80, -35, 62, 2, '#a0a8ae'); bikeAt(c, -50, -5, .8, '#2c6db5'); bikeAt(c, 54, -5, .8, '#3f9b5b'); for (const x of [32, 52, 72]) { c.strokeStyle = '#33323b'; c.lineWidth = 2; c.beginPath(); c.arc(x, -48, 7, 0, TAU); c.stroke(); } shine(c, -86, -62, 74, 58); shine(c, 22, -62, 64, 58);
-    door(c, 5, 58, '#e3f1f8', 30); bikeAt(c, -66, 3, .95, '#ffb52e'); bikeAt(c, 70, 3, .95, '#e2574c');
+    door(c, 5, 58, '#e3f1f8', 30);
   },
   running(c, h, s) {
     box(c, -W / 2, -h, W, h, '#2b2a33'); for (const x of [-86, 20]) glass(c, x, -62, 66, 58, '#fff6e6'); const C = ['#e4572e', '#2f8fd0', '#46a35a', '#ffb52e', '#c8558d', '#33323b']; for (let r = 0; r < 3; r++) { for (let i = 0; i < 3; i++) shoe(c, -74 + i * 21, -49 + r * 17, .85, C[(r * 2 + i) % 6]); box(c, -86, -44 + r * 17, 66, 1.6, '#b9ab98'); }
     for (const [x, f] of [[40, '#e4572e'], [66, '#2f8fd0']]) { disc(c, x, -50, 4.6, '#d8d2c8'); line(c, '#d8d2c8', 4, [x, -30], [x + 9, -20], [x + 5, -8]); line(c, '#d8d2c8', 4, [x, -30], [x - 8, -18], [x - 14, -20]); box(c, x - 6, -45, 12, 16, f); line(c, '#d8d2c8', 3, [x + 5, -42], [x + 12, -36], [x + 14, -43]); } for (const x of [-86, 20]) shine(c, x, -62, 66, 58);
-    door(c, 0, 58, '#fff0d8', 32); poly(c, '#c8462c', [-80, 2], [80, 2], [92, 13], [-92, 13]); line(c, '#fff', 1.4, [-84, 6], [84, 6]); line(c, '#fff', 1.4, [-88, 9.5], [88, 9.5]);
+    door(c, 0, 58, '#fff0d8', 32);
   },
   green(c, h, s, R) {
     box(c, -W / 2, -h, W, h, '#dfeacb'); box(c, -86, -60, 70, 56, '#4d6b3b'); shelves(c, -86, -60, 70, 30, R, ['#8bc34a', '#5c9a45', '#f2b134', '#c5e08a'], 2); box(c, 20, -60, 66, 56, '#4d6b3b'); shelves(c, 20, -60, 66, 30, R, ['#e2574c', '#f2b134', '#ffd67d', '#8bc34a'], 2); door(c, 0, 58, '#eef7dc', 32);
-    const F = ['#e2574c', '#f39a2e', '#8bc34a', '#f2d13c', '#8a4fa0', '#5c9a45']; [-74, -46, 34, 62].forEach((x, i) => { box(c, x - 14, -14, 28, 15, '#b98258'); box(c, x - 14, -9, 28, 1.6, '#8d5f3d'); for (let j = 0; j < 9; j++) disc(c, x - 10 + j % 5 * 5, -16 - (j / 5 | 0) * 4, 3.4, F[(i * 2 + (j % 2)) % 6]); });
   },
   moto(c, h, s) {
     box(c, -W / 2, -h, W, h, '#8d959b'); box(c, -82, -60, 164, 58, '#39424a'); for (let i = 0; i < 3; i++) box(c, -82, -60 + i * 4, 164, 1.5, '#a9b1b7'); for (let i = 0; i < 7; i++) box(c, -74 + i * 9, -44, 3, 9 + i % 3 * 3, '#c7ccd0'); box(c, 30, -46, 44, 16, '#c8463c'); box(c, 30, -39, 44, 1.5, '#7d2a24'); moto(c, -46, 1, '#e2574c'); moto(c, 4, 1, '#2f7d6b'); moto(c, 56, 1, '#ffb52e');
@@ -109,20 +106,50 @@ const FRONT = {
 const SKY = { familymart: ['#1a9a57', '#fff', '#1b7fc4'], seven: ['#ef7d22', '#13805a', '#e2402f'] };
 const cache = {};
 function emblem(id) { return cache['e' + id] || (cache['e' + id] = (() => { const k = canvas(88, 88), c = k.getContext('2d'); c.scale(2, 2); c.translate(22, 22); c.lineCap = 'round'; (LOGO[id] || (q => disc(q, 0, 0, 20, '#8a6238')))(c); c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 20.4, 0, TAU); c.stroke(); return k; })()); }
-function unit(id, s) {
-  if (cache[id]) return cache[id]; const k = s.k, h = high(k), w = 226, ax = 113, ay = h + D + 34, H = ay + 18, cv = canvas(w * RS, H * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(ax, ay); c.lineCap = 'round';
-  poly(c, 'rgba(20,20,40,.24)', [W / 2, 0], [W / 2 + 18, -8], [W / 2 + 18, -D + 4], [W / 2, -D]);
-  // roof, seen from above
-  box(c, -W / 2, -h - D, W, D, k === 'bank' ? '#d6d1c6' : '#cfc6b6'); c.strokeStyle = '#fff8ea'; c.lineWidth = 4; c.strokeRect(-W / 2 + 2, -h - D + 2, W - 4, D - 4); box(c, 36, -h - D + 14, 26, 15, '#eceff0'); disc(c, 49, -h - D + 21, 5, '#8f989e'); if (k === 'coffee' || k === 'resto' || k === 'green') for (let i = 0; i < 6; i++) disc(c, -74 + i * 11, -h - D + 18 + i % 2 * 5, 7, i % 2 ? '#5c9a45' : '#7db455');
-  FRONT[k](c, h, s, rng(id.length * 91 + id.charCodeAt(0)));
-  // sign board
-  const y = -h - 4, dark = k === 'coffee' || k === 'resto' ? shade(s.c, .92) : s.c, st = SKY[id]; c.strokeStyle = INK;
-  if (st) { box(c, -W / 2 - 3, y, W + 6, 32, '#fff'); box(c, -W / 2 - 3, y, W + 6, 6, st[0]); if (id === 'seven') { box(c, -W / 2 - 3, y + 21, W + 6, 5, st[1]); box(c, -W / 2 - 3, y + 26, W + 6, 6, st[2]); } else box(c, -W / 2 - 3, y + 26, W + 6, 6, st[2]); } else box(c, -W / 2 - 3, y, W + 6, 30, dark);
-  c.lineWidth = 2; c.strokeRect(-W / 2 - 3, y, W + 6, st ? 32 : 30); text(c, s.n, 19, y + (id === 'seven' ? 13.5 : 16), 21, st ? (id === 'seven' ? '#13805a' : '#1b6fae') : '#fff', W - 62);
-  c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-W / 2, y + 32); c.lineTo(-W / 2, 0); c.lineTo(W / 2, 0); c.lineTo(W / 2, y + 32); c.stroke(); c.drawImage(emblem(id), -W / 2 - 6, y - 10, 48, 48);
-  return cache[id] = { cv, ax, ay, w, h: H };
+// Loose items on the pavement, drawn as small solids so they sort with people.
+const item = (key, w, h, fn) => cache['i' + key] || (cache['i' + key] = (() => { const cv = canvas(w * RS, h * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(w / 2, h - 12); c.lineCap = 'round'; fn(c); return { cv, ax: w / 2, ay: h - 12, w, h }; })());
+const blob = (c, rx) => { c.fillStyle = 'rgba(20,20,40,.22)'; c.beginPath(); c.ellipse(4, 1, rx, rx * .4, 0, 0, TAU); c.fill(); };
+const oval = (c, x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
+const stool = (c, x, y, f) => { box(c, x - 6, y - 9, 12, 9, shade(f, .65)); oval(c, x, y, 6, 3, shade(f, .65)); oval(c, x, y - 9, 6.5, 3.4, f); };
+const ITEM = {
+  cafe: col => item('cafe' + col, 84, 90, c => { blob(c, 30); stool(c, -20, -5, col); stool(c, 20, -5, col); box(c, -1.5, -58, 3, 58, '#8a6a4c'); oval(c, 0, -16, 13, 6.5, '#b9a88e'); oval(c, 0, -18, 13, 6.5, '#fbf4e6'); oval(c, -5, -20, 2.6, 1.6, '#7b4a2b'); oval(c, 5, -18, 2.6, 1.6, '#7b4a2b'); stool(c, 2, 5, col); const n = 8, P = i => [Math.cos(i / n * TAU) * 35, -48 + Math.sin(i / n * TAU) * 15]; for (const i of [5, 6, 4, 7, 3, 0, 2, 1]) poly(c, i % 2 ? '#fff6e6' : shade(col, i < 4 ? .95 : 1.2), P(i), P(i + 1), [0, -66]); disc(c, 0, -67, 2.4, '#8a6a4c'); }),
+  dine: col => item('dine' + col, 70, 50, c => { blob(c, 26); stool(c, -19, -4, col); stool(c, 19, -4, col); box(c, -2, -16, 4, 16, '#5b4a40'); oval(c, 0, -17, 15, 7.5, '#d9cdb8'); oval(c, 0, -19, 15, 7.5, '#fff'); box(c, -1, -27, 2, 8, '#fff'); disc(c, 0, -29, 2.2, '#ff9d3b'); }),
+  pot: () => item('pot', 40, 56, c => { blob(c, 12); poly(c, '#b98258', [-9, -15], [9, -15], [7, 0], [-7, 0]); oval(c, 0, 0, 7, 3, '#9c6a45'); oval(c, 0, -15, 9, 4, '#7d5236'); for (const [x, y, k] of [[-7, -24, 0], [7, -24, 1], [0, -32, 1], [-3, -22, 1], [5, -19, 0]]) oval(c, x, y, 7, 8, k ? '#67a64e' : '#4c8f45'); }),
+  bike: col => item('bike' + col, 64, 56, c => { blob(c, 24); bikeAt(c, 0, 0, .95, col); }),
+  crate: n => item('crate' + n, 54, 44, c => { blob(c, 20); poly(c, '#8d5f3d', [-20, -2], [-20, -16], [8, -10], [8, 4]); poly(c, '#a8744a', [8, 4], [8, -10], [20, -17], [20, -3]); poly(c, '#5e3f2a', [-20, -16], [8, -10], [20, -17], [-8, -23]); const F = [['#e2574c', '#f39a2e'], ['#8bc34a', '#f2d13c'], ['#8a4fa0', '#e2574c'], ['#f39a2e', '#5c9a45']][n]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) disc(c, -13 + i * 7 + j * 4, -17 + i * 1.5 - j * 2.4, 4, F[(i + j) % 2]); }),
+  moto: col => item('moto' + col, 64, 56, c => { blob(c, 24); moto(c, 0, 0, col); }),
+};
+const OUT = { coffee: s => [[-56, 24, ITEM.cafe(s.c)], [58, 24, ITEM.cafe(s.c)]], resto: () => [[-54, 20, ITEM.dine('#8c2f39')], [56, 20, ITEM.dine('#8c2f39')]], bank: () => [[-74, 7, ITEM.pot()], [22, 7, ITEM.pot()]], pharma: () => [[-72, 8, ITEM.pot()], [72, 8, ITEM.pot()]], eatery: () => [[56, 20, ITEM.dine('#d8303a')]], bikes: () => [[-58, 14, ITEM.bike('#ffb52e')], [52, 14, ITEM.bike('#e2574c')]], green: () => [[-62, 13, ITEM.crate(0)], [-34, 13, ITEM.crate(1)], [38, 13, ITEM.crate(2)], [66, 13, ITEM.crate(3)]], moto: () => [[-60, 16, ITEM.moto('#e2574c')]], running: () => [[-70, 8, ITEM.pot()]], mart: () => [], bakery: () => [[-70, 8, ITEM.pot()]] };
+
+// ---------- the building: a solid block turned by angle a, seen from the same viewpoint as the rest of the map
+const axes = a => ({ ux: Math.cos(a), uy: Math.sin(a), bx: Math.sin(a), by: -Math.cos(a) }); // u runs along the front, b points to the back
+function plan(x, y, a) { const { ux, uy, bx, by } = axes(a), q = (u, b) => [x + ux * u + bx * b, y + uy * u + by * b]; return { q, p: [q(-HW, 0), q(-HW, D), q(HW, D), q(HW, 0)] }; }
+const WALL = { bank: '#e4e0d6', mart: '#e6ecea', pharma: '#e6eff4', resto: '#2c3b47', eatery: '#e8c98a', bakery: '#f0dcb4', bikes: '#dbe2e7', running: '#35333e', green: '#d3e0bb', moto: '#8d959b' };
+function paint(c, B) {
+  const { id, S: s, x, y, a, h } = B, { ux, uy, bx, by } = axes(a), { q } = plan(x, y, a), wall = s.wall || WALL[s.k] || '#6b4a34', up = (p, z) => [p[0], p[1] - z], left = a <= 0, col = s.k === 'coffee' || s.k === 'resto' ? shade(s.c, .92) : s.c;
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  // paving under the porch, then the side wall
+  poly(c, '#cdbfab', q(-HW, 0), q(HW, 0), q(HW, IN + 2), q(-HW, IN + 2)); for (let i = -3; i < 4; i++) line(c, 'rgba(90,70,60,.25)', 1, q(i * 23, 0), q(i * 23, IN));
+  const e = left ? -HW : HW, from = left ? q(e, D) : q(e, IN), dx = left ? -bx : bx, dy = left ? -by : by, L = D - IN;
+  if (Math.abs(a) > .03) { c.save(); c.transform(dx, dy, 0, 1, from[0], from[1]); box(c, -.5, -h, L + 1, h, shade(wall[0] === '#' ? wall : '#cccccc', .74)); box(c, 0, -8, L, 8, 'rgba(40,30,40,.18)'); box(c, 9, -h * .66, L - 18, h * .42, '#3d5560'); box(c, 11, -h * .66 + 2, (L - 22) * .5, h * .42 - 4, '#ffdf9a'); box(c, 11 + (L - 22) * .55, -h * .66 + 2, (L - 22) * .45, h * .42 - 4, '#8fb6c2'); box(c, 6, -h * .66 - 5, L - 12, 5, shade(s.c, .8)); c.restore(); }
+  // recessed front wall
+  const o = q(0, IN); c.save(); c.transform(ux * SC, uy * SC, 0, SC, o[0], o[1]); FRONT[s.k](c, h / SC, s, rng(id.length * 91 + id.charCodeAt(0))); const g = c.createLinearGradient(0, -h / SC + 24, 0, -h / SC + 52); g.addColorStop(0, 'rgba(30,20,45,.5)'); g.addColorStop(1, 'rgba(30,20,45,0)'); c.fillStyle = g; c.fillRect(-W / 2, -h / SC + 24, W, 30); c.restore();
+  // posts holding the canopy
+  const post = (u, w, f) => { const p = q(u, 3); c.save(); c.transform(ux, uy, 0, 1, p[0], p[1]); box(c, -w / 2, -h + 20, w, h - 20, f); box(c, w / 4, -h + 20, w / 4, h - 20, 'rgba(60,40,60,.22)'); if (w > 6) { box(c, -w / 2 - 2, -6, w + 4, 6, '#cfc8bb'); box(c, -w / 2 - 2, -h + 26, w + 4, 5, '#cfc8bb'); } c.restore(); };
+  if (s.k === 'bank') for (const u of [-HW + 6, -HW + 24, 12, HW - 6]) post(u, 10, '#fbf9f4'); else for (const u of [-HW + 3, HW - 3]) post(u, 4, '#5a4f55');
+  // roof with a raised edge and a few rooftop things
+  const R = (u, b) => up(q(u, b), h); poly(c, '#d3cabb', R(-HW, 0), R(HW, 0), R(HW, D), R(-HW, D)); poly(c, 'rgba(60,40,60,.1)', R(-HW + 6, 22), R(HW - 6, 22), R(HW - 6, D - 6), R(-HW + 6, D - 6));
+  const cube = (u, b, w, d, z, f) => { const t = [R(u - w, b - d), R(u + w, b - d), R(u + w, b + d), R(u - w, b + d)]; poly(c, shade(f, .82), t[0], t[1], up(t[1], z), up(t[0], z)); const i = left ? [0, 3] : [1, 2]; poly(c, shade(f, .66), t[i[0]], t[i[1]], up(t[i[1]], z), up(t[i[0]], z)); poly(c, f, ...t.map(p => up(p, z))); };
+  c.strokeStyle = '#f8f1e2'; c.lineWidth = 3.5; c.beginPath(); [R(-HW + 1, 1), R(HW - 1, 1), R(HW - 1, D - 1), R(-HW + 1, D - 1)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke();
+  cube(HW - 26, D - 22, 11, 8, 11, '#eceff0'); if (s.k === 'coffee' || s.k === 'resto' || s.k === 'green') { cube(-HW + 38, D - 20, 26, 6, 6, '#b98258'); for (let i = 0; i < 6; i++) { const p = up(R(-HW + 17 + i * 8.5, D - 20), 10); disc(c, p[0], p[1], 6, i % 2 ? '#5c9a45' : '#7db455'); } } else cube(-HW + 34, D - 22, 14, 7, 8, '#dfe3e4');
+  // sign box along the canopy: side, top and face
+  const T = 7, H = 29, st = SKY[id], z = h + T, k = left ? -HW : HW, r0 = q(k, 0), r1 = q(k, 9);
+  poly(c, shade(st ? '#e4e8e6' : s.c, .62), up(r0, z), up(r1, z), up(r1, z - H), up(r0, z - H)); poly(c, shade(st ? '#ffffff' : s.c, 1.25), up(q(-HW, 0), z), up(q(HW, 0), z), up(q(HW, 9), z), up(q(-HW, 9), z));
+  const f = q(0, 0); c.save(); c.transform(ux, uy, 0, 1, f[0], f[1]); const Y = -z;
+  if (st) { box(c, -HW, Y, HW * 2, H, '#fff'); box(c, -HW, Y, HW * 2, 5, st[0]); if (id === 'seven') { box(c, -HW, Y + H - 9, HW * 2, 4, st[1]); box(c, -HW, Y + H - 5, HW * 2, 5, st[2]); } else box(c, -HW, Y + H - 5, HW * 2, 5, st[2]); } else { box(c, -HW, Y, HW * 2, H, col); box(c, -HW, Y + H - 3, HW * 2, 3, 'rgba(0,0,0,.22)'); }
+  disc(c, -HW + 20, Y + 14, 19.5, INK); disc(c, -HW + 20, Y + 14, 18.6, '#fff'); c.drawImage(emblem(id), -HW + 3, Y - 3, 34, 34); text(c, s.n, 19, Y + H / 2 + (id === 'seven' ? -1.5 : .5), 21, st ? (id === 'seven' ? '#13805a' : '#1b6fae') : '#fff', HW * 2 - 46); c.restore();
 }
 // Pay desk used inside the mall.
-function desk(n, col, icon) { return cache['d' + n] || (cache['d' + n] = (() => { const w = 170, H = 120, cv = canvas(w * RS, H * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(85, 104); box(c, -48, -4, 100, 6, 'rgba(20,20,40,.2)'); box(c, -48, -34, 96, 34, col); box(c, -52, -40, 104, 8, '#f3e7d2'); for (let x = -40; x < 44; x += 16) box(c, x, -28, 10, 22, 'rgba(255,255,255,.16)'); box(c, 14, -56, 20, 14, '#33323b'); box(c, 16, -54, 16, 9, '#8fe0f2'); c.font = '20px "Segoe UI Emoji","Apple Color Emoji",Arial'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(icon, -24, -43); for (const x of [-44, 44]) box(c, x - 1.5, -84, 3, 46, '#6b5a4e'); rr(c, -68, -100, 136, 22, 5); c.fillStyle = INK; c.fill(); text(c, n, 0, -88.5, 14, '#ffe9b0', 124); return { cv, ax: 85, ay: 104, w, h: H }; })()); }
-window.Stores = { unit, desk, emblem, W, D, high, url: id => LOGO[id] ? emblem(id).toDataURL() : '' };
+function desk(n, col, icon) { return cache['d' + n] || (cache['d' + n] = (() => { const w = 170, H = 120, cv = canvas(w * RS, H * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(85, 104); box(c, -48, -4, 100, 6, 'rgba(20,20,40,.2)'); box(c, -48, -34, 96, 34, col); box(c, -52, -52, 104, 18, '#f3e7d2'); box(c, -52, -36, 104, 3, '#cdb994'); for (let x = -40; x < 44; x += 16) box(c, x, -28, 10, 22, 'rgba(255,255,255,.16)'); box(c, 14, -64, 20, 17, '#33323b'); box(c, 16, -62, 16, 10, '#8fe0f2'); c.font = '20px "Segoe UI Emoji","Apple Color Emoji",Arial'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(icon, -24, -43); for (const x of [-44, 44]) box(c, x - 1.5, -84, 3, 46, '#6b5a4e'); rr(c, -68, -100, 136, 22, 5); c.fillStyle = INK; c.fill(); text(c, n, 0, -88.5, 14, '#ffe9b0', 124); return { cv, ax: 85, ay: 104, w, h: H }; })()); }
+window.Stores = { paint, plan, axes, desk, emblem, HW, D, high, out: s => (OUT[s.k] || (() => []))(s), url: id => LOGO[id] ? emblem(id).toDataURL() : '' };
 })();
